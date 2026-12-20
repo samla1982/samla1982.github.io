@@ -124,6 +124,7 @@ body[data-v=news] .hero{display:none}
 .pc .nm{font-weight:700;line-height:1.25}.pc .nm small{display:block;color:var(--mute);font-weight:600;font-size:12px}
 .plsub{margin:14px 0 6px;font-size:14px;font-weight:800;color:var(--mute)}.plsub small{font-weight:700;margin-left:4px}
 .plnote{margin:-2px 0 8px;color:var(--mute);font-size:13px}.pc.mil .no{display:none}.pc.mil{padding-left:14px}
+#pl-sum{color:var(--mute);font-size:14px;line-height:1.6;margin:10px 0 18px}#pl-sum>span{display:block}#pl-sum>span+span{font-size:13px}
 #pl-sum a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .pc.left{opacity:.55}.pc.left .nm{text-decoration:line-through}.pc .tg{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:4px;text-decoration:none;display:inline-block}
 .tg.out{background:var(--lose);color:#fff}.tg.in{background:var(--win);color:#fff}
@@ -275,7 +276,7 @@ tr.sel td{background:var(--soft);font-weight:800}
 <section class="view hide" id="v-players">
   <div class="subnav" role="navigation" aria-label="선수 메뉴"><a href="#players" aria-current="page">선수단 현황</a><a href="#roster">등말소 현황</a><a href="#records">개인기록</a></div>
   <h2>선수단 현황</h2>
-  <p id="pl-sum" style="color:var(--mute);font-size:14px;margin:-6px 0 12px"></p>
+  <p id="pl-sum"></p>
   <div class="mtabs scroll" id="pl-tab" role="group" aria-label="포지션"></div>
   <div id="pl-moves"></div>
   <div id="pl-list"></div>
@@ -482,7 +483,7 @@ function renderSquad(Q,P){
   if(S.pg&&!tabs.some(([t])=>t===S.pg))S.pg='';
   $('pl-tab').innerHTML=`<button type="button" data-g="" aria-pressed="${!S.pg}">전체</button>`+tabs.map(([t,n])=>`<button type="button" data-g="${esc(t)}" aria-pressed="${S.pg===t}">${esc(t)}<small>${n}</small></button>`).join('');
   const np=SQ_POS.reduce((n,k)=>n+pp(k).length,0),url=/^https:\/\/www\.samsunglions\.com\//.test(Q.url||'')?Q.url:'https://www.samsunglions.com/roster/roster_index.asp';
-  $('pl-sum').innerHTML=`선수 ${np}명 · 코칭스태프 ${staff.length}명${mil.length?` · 군입대 ${mil.length}명`:''}${Q.asOf?` · ${esc(String(Q.asOf).slice(0,10))} 기준`:''} · <a href="${esc(url)}" target="_blank" rel="noopener">${esc(Q.source||'삼성 라이온즈 홈페이지')}</a>`;
+  $('pl-sum').innerHTML=`<span>선수 ${np}명 · 코칭스태프 ${staff.length}명${mil.length?` · 군입대 ${mil.length}명`:''}</span><span>${Q.asOf?`${esc(String(Q.asOf).slice(0,10))} 기준 · `:''}출처: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(Q.source||'삼성 라이온즈 홈페이지')}</a></span>`;
   const mv=[...left.values()].map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.note||'')}</li>`),mj=joined.map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.pos||'')} ${esc(x.note||'')}</li>`);
   $('pl-moves').innerHTML=(!S.pg&&(mv.length||mj.length))?`<div class="moves">${mj.length?`<h3>새로 온 선수</h3><ul>${mj.join('')}</ul>`:''}${mv.length?`<h3 style="margin-top:8px">떠난 선수</h3><ul>${mv.join('')}</ul>`:''}</div>`:'';
   const chip=(no,name,sub,cls,tag)=>`<div class="pc${cls||''}"><span class="no">${esc(no||'–')}</span><span class="nm">${esc(name)}${tag||''}<small>${esc(sub||'')}</small></span></div>`;
@@ -506,7 +507,7 @@ function renderPlayers(){
   const tot=groups.filter(([t])=>t!=='감독·코치').reduce((n,[,l])=>n+l.filter(x=>!left.has(x.name)).length,0);
   if(S.pg&&!groups.some(([t])=>t===S.pg))S.pg='';
   $('pl-tab').innerHTML=`<button type="button" data-g="" aria-pressed="${!S.pg}">전체</button>`+groups.map(([t,l])=>`<button type="button" data-g="${esc(t)}" aria-pressed="${S.pg===t}">${esc(t)}<small>${l.length}</small></button>`).join('');
-  $('pl-sum').textContent=`선수 ${tot}명 · ${P.asOf?String(P.asOf).slice(0,10)+' 기준':''} · ${P.source||'KBO 선수 조회'}`;
+  $('pl-sum').innerHTML=`<span>선수 ${tot}명</span><span>${P.asOf?esc(String(P.asOf).slice(0,10))+' 기준 · ':''}출처: ${esc(P.source||'KBO 선수 조회')}</span>`;
   const mv=[...(P.left||[]).map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.note||'')}</li>`)],mj=joined.map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.pos||'')} ${esc(x.note||'')}</li>`);
   $('pl-moves').innerHTML=(!S.pg&&(mv.length||mj.length))?`<div class="moves">${mj.length?`<h3>새로 온 선수</h3><ul>${mj.join('')}</ul>`:''}${mv.length?`<h3 style="margin-top:8px">떠난 선수</h3><ul>${mv.join('')}</ul>`:''}</div>`:'';
   const chip=x=>{const lf=left.get(x.name);return `<div class="pc${lf?' left':''}"><span class="no">${esc(x.no||'–')}</span><span class="nm">${esc(x.name)}${lf?'<span class="tg out">떠남</span>':x.isNew?'<span class="tg in">새로</span>':''}<small>${esc(x.role==='감독'?'감독':x.role==='코치'?(x.duty||'코치'):(x.birth?String(x.birth).slice(0,4)+'년생':''))}</small></span></div>`};
