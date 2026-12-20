@@ -123,7 +123,7 @@ body[data-v=news] .hero{display:none}
 .pc .no{flex:none;min-width:2.3em;text-align:center;font-family:"Barlow Condensed",Pretendard,sans-serif;font-weight:800;font-size:22px;color:var(--blue2)}
 .pc .nm{font-weight:700;line-height:1.25}.pc .nm small{display:block;color:var(--mute);font-weight:600;font-size:12px}
 .plsub{margin:14px 0 6px;font-size:14px;font-weight:800;color:var(--mute)}.plsub small{font-weight:700;margin-left:4px}
-.plnote{margin:-2px 0 8px;color:var(--mute);font-size:13px}.moves .cd{color:var(--mute);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}.moves .tg{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;display:inline-block;margin:0 4px 0 0;vertical-align:1px}.pc.mil .no{display:none}.pc.mil{padding-left:14px}
+.plnote{margin:-2px 0 8px;color:var(--mute);font-size:13px}.moves .cd{color:var(--mute);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}.moves a.src{font-size:12px;color:var(--mute);margin-left:4px}.moves .tg{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;display:inline-block;margin:0 4px 0 0;vertical-align:1px}.pc.mil .no{display:none}.pc.mil{padding-left:14px}
 #pl-sum{color:var(--mute);font-size:14px;line-height:1.6;margin:10px 0 18px}#pl-sum>span{display:block}#pl-sum>span+span{font-size:13px}
 #pl-sum a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .pc.left{opacity:.55}.pc.left .nm{text-decoration:line-through}.pc .tg{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:4px;text-decoration:none;display:inline-block}
@@ -474,22 +474,52 @@ function renderNews(){
   $('n-list').innerHTML=h||`<div class="empty">${S.loaded?`${S.season} 시즌 소식이 아직 없어요.`:'불러오는 중…'}</div>`}
 const PGROUPS=[['감독·코치',['감독','코치']],['투수',['투수']],['포수',['포수']],['내야수',['내야수']],['외야수',['외야수']]];
 const SQ_POS=['투수','포수','내야수','외야수'],SQ_STAFF=['1군','1군 트레이닝','퓨처스','육성군','퓨처스 트레이닝'];
+const MV_LBL={in:'합류',back:'복귀',out:'이탈',mil:'입대',role:'보직'},MV_CLS={in:'in',back:'in',out:'out',mil:'out'};
+function squadMoves(){/* 이번 시즌 소식에 적힌 선수단 변동, 오래된 것부터 */
+  const ns=S.news||[],yr=Math.max(0,...ns.map(n=>+n.season||0));
+  return ns.filter(n=>Array.isArray(n.moves)&&n.moves.length&&(+n.season||0)===yr)
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id)))
+    .flatMap(n=>n.moves.filter(m=>m&&m.name&&MV_LBL[m.type]).map(m=>({...m,d:n.date,src:(n.sources||[])[0]})));
+}
+function moveText(m){
+  if(m.note)return `${m.name} ${m.note}`;
+  const g=m.group==='코칭스태프'?(m.role||'코치'):m.group;
+  return m.type==='in'?`${m.name} 합류 (${g})`:m.type==='out'?`${m.name} 떠남 (${g})`:m.type==='mil'?`${m.name} 군입대 (${m.group})`:m.type==='back'?`${m.name} 전역 복귀 (${m.group})`:`${m.name} 보직 변경 → ${m.team?m.team+' ':''}${m.role||''}`;
+}
 function renderSquad(Q,P){
   const byNo=(a,b)=>(parseInt(a.no,10)||999)-(parseInt(b.no,10)||999)||String(a.name).localeCompare(String(b.name),'ko');
   const kb=new Map();if(P&&P.groups)Object.values(P.groups).forEach(l=>(l||[]).forEach(x=>{if(x&&x.name)kb.set(x.name+'|'+(x.no||''),x)}));
-  const staff=Q.staff||[],mil=Q.military||[],rk=(Q.rookies&&Q.rookies.list)||[],pp=k=>[...((Q.players||{})[k]||[])].sort(byNo);
-  const tabs=[['코칭스태프',staff.length],...SQ_POS.map(k=>[k,pp(k).length]),['군입대',mil.length],['신입단',rk.length]].filter(([,n])=>n);
+  // 홈페이지 명단 위에, 소식에 나온 변동(합류·이탈·입대·복귀·보직)을 바로 반영한다
+  const staff=(Q.staff||[]).map(x=>({...x})),mil=(Q.military||[]).map(x=>({...x})),rk=(Q.rookies&&Q.rookies.list)||[],PL={};
+  SQ_POS.forEach(k=>{PL[k]=((Q.players||{})[k]||[]).map(x=>({...x}))});
+  const mv=squadMoves(),one=(arr,m)=>{const c=[];arr.forEach((x,i)=>{if(x.name===m.name&&(!m.no||!x.no||String(x.no)===String(m.no)))c.push(i)});return c.length===1?c[0]:c.length?-2:-1};
+  mv.forEach(m=>{
+    if(m.group==='코칭스태프'){const i=one(staff,m);
+      if(m.type==='out'&&i>=0)staff.splice(i,1);
+      else if(m.type==='in'&&i===-1)staff.push({team:SQ_STAFF.includes(m.team)?m.team:'1군',no:m.no||'',name:m.name,role:m.role||'코치',isNew:1});
+      else if(m.type==='role'&&i>=0)staff[i]={...staff[i],team:SQ_STAFF.includes(m.team)?m.team:staff[i].team,role:m.role||staff[i].role};
+      return}
+    const L=PL[m.group];if(!L)return;const i=one(L,m);
+    if(m.type==='out'||m.type==='mil'){if(i>=0)L.splice(i,1);if(m.type==='mil'&&!mil.some(x=>x.name===m.name&&x.pos===m.group))mil.push({pos:m.group,name:m.name,until:m.until||''})}
+    else if(m.type==='in'||m.type==='back'){if(m.type==='back'){const j=mil.findIndex(x=>x.name===m.name&&(!x.pos||x.pos===m.group));if(j>=0)mil.splice(j,1)}if(i===-1)L.push({no:m.no||'',name:m.name,isNew:1})}
+  });
+  const pp=k=>[...PL[k]].sort(byNo);
+  const tabs=[['코칭스태프',staff.length],...SQ_POS.map(k=>[k,PL[k].length]),['군입대',mil.length],['신입단',rk.length]].filter(([,n])=>n);
   if(S.pg&&!tabs.some(([t])=>t===S.pg))S.pg='';
   $('pl-tab').innerHTML=`<button type="button" data-g="" aria-pressed="${!S.pg}">전체</button>`+tabs.map(([t,n])=>`<button type="button" data-g="${esc(t)}" aria-pressed="${S.pg===t}">${esc(t)}<small>${n}</small></button>`).join('');
-  const np=SQ_POS.reduce((n,k)=>n+pp(k).length,0),url=/^https:\/\/www\.samsunglions\.com\//.test(Q.url||'')?Q.url:'https://www.samsunglions.com/roster/roster_index.asp';
-  $('pl-sum').innerHTML=`<span>선수 ${np}명 · 코칭스태프 ${staff.length}명${mil.length?` · 군입대 ${mil.length}명`:''}</span><span>${Q.checkedAt||Q.asOf?`${esc(String(Q.checkedAt||Q.asOf).slice(0,10))} 기준 · `:''}출처: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(Q.source||'삼성 라이온즈 홈페이지')}</a></span>`;
-  const ch=(Array.isArray(Q.changes)?Q.changes:[]).filter(c=>c&&c.text).slice(0,8),CK={in:'in',back:'in',out:'out',mil:'out'};
-  $('pl-moves').innerHTML=(!S.pg&&ch.length)?`<div class="moves"><h3>최근 변동</h3><ul>${ch.map(c=>`<li><span class="cd">${esc(String(c.d||'').slice(5).replace('-','.'))}</span>${CK[c.k]?`<span class="tg ${CK[c.k]}">${CK[c.k]==='in'?'합류':'이탈'}</span>`:''} ${esc(c.text)}</li>`).join('')}</ul></div>`:'';
+  const np=SQ_POS.reduce((n,k)=>n+PL[k].length,0),url=/^https:\/\/www\.samsunglions\.com\//.test(Q.url||'')?Q.url:'https://www.samsunglions.com/roster/roster_index.asp';
+  $('pl-sum').innerHTML=`<span>선수 ${np}명 · 코칭스태프 ${staff.length}명${mil.length?` · 군입대 ${mil.length}명`:''}</span><span>${Q.checkedAt||Q.asOf?`${esc(String(Q.checkedAt||Q.asOf).slice(0,10))} 기준 · `:''}출처: <a href="${esc(url)}" target="_blank" rel="noopener">삼성 라이온즈 홈페이지</a>${mv.length?' · 소식':''}</span>`;
+  const dir=k=>MV_CLS[k]||'',gap=(a,b)=>Math.abs((Date.parse(a)-Date.parse(b))/864e5)||0;
+  const nm=mv.map(m=>({d:m.d,k:m.type,text:moveText(m),src:m.src,name:m.name,news:1}));
+  const off=(Array.isArray(Q.changes)?Q.changes:[]).filter(c=>c&&c.text&&!nm.some(x=>dir(c.k)&&dir(x.k)===dir(c.k)&&String(c.text).startsWith(x.name+' ')&&gap(x.d,c.d)<=60));
+  const ch=[...nm,...off].sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,8);
+  $('pl-moves').innerHTML=(!S.pg&&ch.length)?`<div class="moves"><h3>최근 변동</h3><ul>${ch.map(c=>`<li><span class="cd">${esc(String(c.d||'').slice(5).replace('-','.'))}</span>${MV_CLS[c.k]?`<span class="tg ${MV_CLS[c.k]}">${MV_LBL[c.k]}</span>`:''} ${esc(c.text)}${c.news&&c.src&&/^https:\/\//.test(c.src.url||'')?` <a class="src" href="${esc(c.src.url)}" target="_blank" rel="noopener">${esc(c.src.name||'기사')}</a>`:''}</li>`).join('')}</ul></div>`:'';
+  const NEW='<span class="tg in">새로</span>';
   const chip=(no,name,sub,cls,tag)=>`<div class="pc${cls||''}"><span class="no">${esc(no||'–')}</span><span class="nm">${esc(name)}${tag||''}<small>${esc(sub||'')}</small></span></div>`;
-  const pchip=x=>{const k=kb.get(x.name+'|'+(x.no||''));return chip(x.no,x.name,k&&k.birth?String(k.birth).slice(0,4)+'년생':'')};
+  const pchip=x=>{const k=kb.get(x.name+'|'+(x.no||''));return chip(x.no,x.name,k&&k.birth?String(k.birth).slice(0,4)+'년생':'','',x.isNew?NEW:'')};
   const show=t=>!S.pg||S.pg===t,sec=(t,n,body,note)=>`<h3 class="plg">${esc(t)} <small>${n}명</small></h3>${note||''}<div class="plgrid">${body}</div>`,out=[];
   if(show('코칭스태프')&&staff.length){const teams=[...SQ_STAFF,...new Set(staff.map(x=>x.team).filter(t=>!SQ_STAFF.includes(t)))];
-    out.push(`<h3 class="plg">코칭스태프 <small>${staff.length}명</small></h3>`+teams.map(t=>{const l=staff.filter(x=>x.team===t);return l.length?`<h4 class="plsub">${esc(t)}<small>${l.length}</small></h4><div class="plgrid">${l.map(x=>chip(x.no,x.name,x.role)).join('')}</div>`:''}).join(''))}
+    out.push(`<h3 class="plg">코칭스태프 <small>${staff.length}명</small></h3>`+teams.map(t=>{const l=staff.filter(x=>x.team===t);return l.length?`<h4 class="plsub">${esc(t)}<small>${l.length}</small></h4><div class="plgrid">${l.map(x=>chip(x.no,x.name,x.role,'',x.isNew?NEW:'')).join('')}</div>`:''}).join(''))}
   SQ_POS.forEach(k=>{const l=pp(k);if(show(k)&&l.length)out.push(sec(k,l.length,l.map(pchip).join('')))});
   if(show('군입대')&&mil.length){const td=today();out.push(sec('군입대',mil.length,[...mil].sort((a,b)=>String(a.until||'9').localeCompare(String(b.until||'9'))).map(x=>`<div class="pc mil"><span class="nm">${esc(x.name)}<small>${esc(x.pos||'')}</small>${x.until?`<small>${esc(String(x.until).slice(2).replace(/-/g,'.'))} ${x.until<=td?'전역':'전역 예정'}</small>`:''}</span></div>`).join('')))}
   if(S.pg==='신입단'&&rk.length)out.push(sec('신입단',rk.length,[...rk].sort(byNo).map(x=>chip(x.no,x.name,x.pos)).join(''),Q.rookies.season?`<p class="plnote">${esc(Q.rookies.season)}시즌 입단 선수예요. 포지션별 목록에도 들어 있어요.</p>`:''));
