@@ -689,11 +689,11 @@ function msDone(){
   if(m.r==='team'){
     if(m.sc==='career'){
       if(want(2027))msSeason(2027).team.ev.filter(e=>e.scope==='통산'&&msMetricOk(e.k)).forEach(e=>list.push({y:2027,d:e.d,name:'삼성 라이온즈',goal:`통산 <b>${msGoal('team',e.k,e.t)}</b> 달성`,left:`vs ${esc(e.opp)}`}));
-      if(want(2026))(S.ms.t26||[]).filter(r=>r[1]==='통산'&&msMetricOk(MS_TK[r[2]])).forEach(([d,,it,t,opp,who,note])=>list.push({y:2026,d,name:'삼성 라이온즈',goal:`통산 <b>${msGoal('team',MS_TK[it],MS_TK[it]==='ip'?t*3:t)}</b> 달성`,left:`vs ${esc(opp)}`,detail:esc([who,note].filter(Boolean).join(' · '))}));
+      if(want(2026))(S.ms.t26||[]).filter(r=>r[1]==='통산'&&MS_TK[r[2]]&&msMetricOk(MS_TK[r[2]])).forEach(([d,,it,t,opp,who,note])=>list.push({y:2026,d,name:'삼성 라이온즈',goal:`통산 <b>${msGoal('team',MS_TK[it],MS_TK[it]==='ip'?t*3:t)}</b> 달성`,left:`vs ${esc(opp)}`,detail:esc([who,note].filter(Boolean).join(' · '))}));
       let pg=0,pw=0;(S.ms.ty||[]).filter(r=>r[0]<=2025).forEach(r=>{const g=+r[8]||0,w=+r[9]||0;if(want(r[0])){if(msMetricOk('g'))for(let t=(Math.floor(pg/100)+1)*100;t<=g;t+=100)list.push({y:r[0],name:'삼성 라이온즈',goal:`통산 <b>${msN(t)}경기</b> 달성`,left:`${r[0]}년 · 시즌 끝 통산 ${msN(g)}경기`});if(msMetricOk('w'))for(let t=(Math.floor(pw/100)+1)*100;t<=w;t+=100)list.push({y:r[0],name:'삼성 라이온즈',goal:`통산 <b>${msN(t)}승</b> 달성`,left:`${r[0]}년 · 시즌 끝 통산 ${msN(w)}승`})}pg=g;pw=w});
     }else{
       const y=+Y||2027;if(y===2027)msSeason(2027).team.ev.filter(e=>e.scope==='시즌'&&msMetricOk(e.k)).forEach(e=>list.push({y,d:e.d,name:'삼성 라이온즈',goal:`시즌 <b>${msGoal('team',e.k,e.t)}</b> 달성`,left:`vs ${esc(e.opp)}`}));
-      else (S.ms.t26||[]).filter(r=>r[1]==='시즌'&&msMetricOk(MS_TK[r[2]])).forEach(([d,,it,t,opp,who,note])=>list.push({y:2026,d,name:'삼성 라이온즈',goal:`시즌 <b>${msGoal('team',MS_TK[it],MS_TK[it]==='ip'?t*3:t)}</b> 달성`,left:`vs ${esc(opp)}`,detail:esc([who,note].filter(Boolean).join(' · '))}));
+      else (S.ms.t26||[]).filter(r=>r[1]==='시즌'&&MS_TK[r[2]]&&msMetricOk(MS_TK[r[2]])).forEach(([d,,it,t,opp,who,note])=>list.push({y:2026,d,name:'삼성 라이온즈',goal:`시즌 <b>${msGoal('team',MS_TK[it],MS_TK[it]==='ip'?t*3:t)}</b> 달성`,left:`vs ${esc(opp)}`,detail:esc([who,note].filter(Boolean).join(' · '))}));
     }
   }else if(m.sc==='career'){
     if(want(2027))msSeason(2027).cev.filter(e=>e.role===R&&msMetricOk(e.k)&&our(e.role,e.name)).forEach(e=>list.push({y:2027,d:e.d,name:e.name,badge:'KBO 기록',goal:`통산 <b>${msGoal(m.r,e.k,e.t)}</b> 달성`,left:`vs ${esc(e.opp)}`}));
