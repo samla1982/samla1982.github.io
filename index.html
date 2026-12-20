@@ -509,12 +509,8 @@ function renderSquad(Q,P){
   $('pl-tab').innerHTML=`<button type="button" data-g="" aria-pressed="${!S.pg}">전체</button>`+tabs.map(([t,n])=>`<button type="button" data-g="${esc(t)}" aria-pressed="${S.pg===t}">${esc(t)}<small>${n}</small></button>`).join('');
   const np=SQ_POS.reduce((n,k)=>n+PL[k].length,0),url=/^https:\/\/www\.samsunglions\.com\//.test(Q.url||'')?Q.url:'https://www.samsunglions.com/roster/roster_index.asp';
   $('pl-sum').innerHTML=`<span>선수 ${np}명 · 코칭스태프 ${staff.length}명${mil.length?` · 군입대 ${mil.length}명`:''}</span><span>${Q.checkedAt||Q.asOf?`${esc(String(Q.checkedAt||Q.asOf).slice(0,10))} 기준 · `:''}출처: <a href="${esc(url)}" target="_blank" rel="noopener">삼성 라이온즈 홈페이지</a>${mv.length?' · 소식':''}</span>`;
-  const dir=k=>MV_CLS[k]||'',gap=(a,b)=>Math.abs((Date.parse(a)-Date.parse(b))/864e5)||0;
-  const nm=mv.map(m=>({d:m.d,k:m.type,text:moveText(m),src:m.src,name:m.name,news:1}));
-  const off=(Array.isArray(Q.changes)?Q.changes:[]).filter(c=>c&&c.text&&!nm.some(x=>dir(c.k)&&dir(x.k)===dir(c.k)&&String(c.text).startsWith(x.name+' ')&&gap(x.d,c.d)<=60));
-  const ch=[...nm,...off].sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,8);
-  $('pl-moves').innerHTML=(!S.pg&&ch.length)?`<div class="moves"><h3>최근 변동</h3><ul>${ch.map(c=>`<li><span class="cd">${esc(String(c.d||'').slice(5).replace('-','.'))}</span>${MV_CLS[c.k]?`<span class="tg ${MV_CLS[c.k]}">${MV_LBL[c.k]}</span>`:''} ${esc(c.text)}${c.news&&c.src&&/^https:\/\//.test(c.src.url||'')?` <a class="src" href="${esc(c.src.url)}" target="_blank" rel="noopener">${esc(c.src.name||'기사')}</a>`:''}</li>`).join('')}</ul></div>`:'';
-  const NEW='<span class="tg in">새로</span>';
+  $('pl-moves').innerHTML='';
+  const NEW='<span class="tg in">NEW</span>';
   const chip=(no,name,sub,cls,tag)=>`<div class="pc${cls||''}"><span class="no">${esc(no||'–')}</span><span class="nm">${esc(name)}${tag||''}<small>${esc(sub||'')}</small></span></div>`;
   const pchip=x=>{const k=kb.get(x.name+'|'+(x.no||''));return chip(x.no,x.name,k&&k.birth?String(k.birth).slice(0,4)+'년생':'','',x.isNew?NEW:'')};
   const show=t=>!S.pg||S.pg===t,sec=(t,n,body,note)=>`<h3 class="plg">${esc(t)} <small>${n}명</small></h3>${note||''}<div class="plgrid">${body}</div>`,out=[];
