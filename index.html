@@ -134,7 +134,7 @@ body[data-v=news] .hero{display:none}
 .day .nd{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--blue2)}
 @media(max-width:600px){.nrow{flex-wrap:wrap;gap:4px 8px}.nrow b{flex:1 1 100%;order:3}.nrow .src{margin-left:auto}}
 .empty.sm{padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:15px;border-radius:14px}.mini.sm b.vs{font-size:19px}
-.mini.sm{min-width:0;padding:10px 12px}.mini.sm b{font-size:21px}.mini.sm .o{font-weight:700;color:var(--mute)}.mini.sm .ln{white-space:nowrap}
+.mini.sm{min-width:0;padding:10px 12px}.mini.sm b{font-size:21px}.mini.sm .o{font-weight:700;color:var(--mute)}.mini.sm .ln{white-space:nowrap}.mini.sm .lr{display:inline-grid;grid-template-columns:auto 3.4em 2.9em;align-items:center;column-gap:8px}.mini.sm .lr b{text-align:center}
 @media(max-width:640px){.r5{grid-template-columns:minmax(0,1fr);gap:6px}.mini.sm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px}.mini.sm small{display:inline}.mini.sm b{font-size:19px}}
 </style>
 <section class="view" id="v-home">
@@ -465,7 +465,7 @@ function renderUpcoming(){
 }
 function renderRecent(){
   const gs=sg().slice(-5).reverse(),sample=S.season!==2026&&S.games.some(g=>g.season===2026);
-  $('recent').innerHTML=gs.length?gs.map(g=>`<a class="mini sm" href="#g-${esc(g.id.toLowerCase())}"><small>${+g.date.slice(5,7)}/${+g.date.slice(8,10)} (${wdOf(g.date)}) · ${g.home?'홈':'원정'}</small><span class="ln"><span class="badge ${g.result}">${resK[g.result]}</span> <b class="num">${g.score.ss}:${g.score.opp}</b> <span class="o">${esc(tn(g.opp))}</span></span></a>`).join(''):`<div class="empty sm">${S.season===2027?'개막(3월 20일) 다음 날 아침부터 채워져요.':'경기가 없어요.'}${sample?' <button type="button" class="btn ghost" id="to-sample">2026 시즌 보기</button>':''}</div>`;
+  $('recent').innerHTML=gs.length?gs.map(g=>`<a class="mini sm" href="#g-${esc(g.id.toLowerCase())}"><small>${+g.date.slice(5,7)}/${+g.date.slice(8,10)} (${wdOf(g.date)}) · ${g.home?'홈':'원정'}</small><span class="ln lr"><span class="badge ${g.result}">${resK[g.result]}</span><b class="num">${g.score.ss}:${g.score.opp}</b><span class="o">${esc(tn(g.opp))}</span></span></a>`).join(''):`<div class="empty sm">${S.season===2027?'개막(3월 20일) 다음 날 아침부터 채워져요.':'경기가 없어요.'}${sample?' <button type="button" class="btn ghost" id="to-sample">2026 시즌 보기</button>':''}</div>`;
 }
 
 function doSearch(q){
