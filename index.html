@@ -114,6 +114,9 @@ button.mini{background:transparent;text-align:left;cursor:pointer;font:inherit;c
 .mini b.vs{font-size:20px}
 .r5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.r5 .empty{grid-column:1/-1}
 body[data-v=news] .hero{display:none}
+.ngrid{margin:4px 0 8px}.ncal .day{min-height:50px;justify-content:flex-start}.ncal .day .nd{position:static;display:block;margin:2px auto 0;width:6px;height:6px}
+.ncal .day.sat .d{color:var(--blue2)}.ncal .day.today{box-shadow:inset 0 0 0 1.5px var(--blue2)}.ncal .day[aria-pressed=true]{background:var(--blue);box-shadow:none}.ncal .day[aria-pressed=true] .d{color:#fff}.ncal .day[aria-pressed=true] .nd{background:#fff}
+.cal-h .today-b{width:auto;height:30px;padding:0 10px;font-size:13px;font-weight:800;border-radius:8px;margin-left:8px;vertical-align:middle;color:var(--blue2)}
 .plg{margin:18px 0 6px;font-size:18px;display:flex;align-items:baseline;gap:8px}.plg small{color:var(--mute);font-weight:700;font-size:14px}
 .plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
 .pc{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:52px}
@@ -187,6 +190,16 @@ tr.flash td{background:var(--soft)}
 </style>
 <section class="view hide" id="v-news">
   <h2 id="n-title">삼성 소식</h2>
+  <form class="search" id="n-search" role="search"><input id="nq" type="search" placeholder="날짜·선수·내용 (예: 12/17, 후라도)" aria-label="소식 검색"><button>검색</button></form>
+  <div class="home-grid ngrid">
+    <div class="cal ncal" aria-label="소식 달력">
+      <div class="cal-h"><button id="nprev" aria-label="이전 달">‹</button><strong><span id="ncal-t"></span><button type="button" class="today-b" id="ntoday">오늘</button></strong><button id="nnext" aria-label="다음 달">›</button></div>
+      <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="days" id="ndays"></div>
+    </div>
+    <div class="panel"><h2 id="nday-t">소식</h2><div id="nday-list"></div></div>
+  </div>
+  <h3 class="nmon" style="margin-top:26px">전체 소식</h3>
   <div class="mtabs scroll" id="n-tag" role="group" aria-label="소식 분류"></div>
   <p id="n-sum" style="color:var(--mute);font-size:14px;margin:8px 0 12px"></p>
   <div id="n-list"></div>
@@ -424,13 +437,29 @@ function newsItem(n){const sr=srcs(n),u=sr[0]?.url;
 function dayNews(ds){const l=(S.newsBy[ds]||[]).filter(n=>nSeason(n)===S.season);return l.length?`<div class="dnews"><h3>이날 소식</h3>${l.map(newsItem).join('')}</div>`:''}
 function renderNewsHome(){const l=seasonNews().slice(0,3);
   $('n-home').innerHTML=l.length?l.map(n=>{const u=srcs(n)[0]?.url;return `<a class="nrow" href="${u?esc(u):'#news'}"${u?' rel="noopener"':''}><small>${esc(n.date?sdate(n.date):'')}</small><span class="ntag">${esc(n.tag||'소식')}</span><b>${esc(n.title)}</b><span class="src">${esc(srcs(n)[0]?.name||'')}</span></a>`}).join(''):`<div class="empty sm">${S.loaded?'새 소식이 들어오면 여기에 모여요.':'불러오는 중…'}</div>`}
+const nIdx=ds=>{const y=+ds.slice(0,4),m=+ds.slice(5,7);return y===S.season?m:y===S.season-1&&m>=11?m-12:null};
+function renderNewsCal(){
+  const sn=seasonNews(),by={};sn.forEach(n=>(by[n.date]=by[n.date]||[]).push(n));const t=today();
+  if(S.nm==null||S.nSeason!==S.season){S.nSeason=S.season;const last=sn[0];
+    if(last&&nIdx(last.date)!=null){S.nm=nIdx(last.date);S.nd=last.date}else{const ti=nIdx(t);S.nm=ti!=null?ti:1;S.nd=ti!=null?t:''}}
+  const y=S.nm<=0?S.season-1:S.season,m=S.nm<=0?S.nm+12:S.nm,first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
+  $('ncal-t').textContent=`${y}년 ${m}월`;
+  let h='';for(let i=0;i<first;i++)h+='<div class="day out" aria-hidden="true"></div>';
+  for(let d=1;d<=n;d++){const ds=ymd(y,m,d),w=(first+d-1)%7,c=(by[ds]||[]).length,hol=HOLI[ds];
+    h+=`<button class="day${w===0||hol?' sun':w===6?' sat':''}${ds===t?' today':''}" data-nd="${ds}" aria-pressed="${ds===S.nd}" aria-label="${m}월 ${d}일${hol?' '+hol:''}${c?' 소식 '+c+'건':''}"><span class="d">${d}</span>${c?'<i class="nd" aria-hidden="true"></i>':''}</button>`}
+  $('ndays').innerHTML=h;
+  const l=S.nd?by[S.nd]||[]:[];
+  $('nday-t').textContent=S.nd?md(S.nd)+(HOLI[S.nd]?' · '+HOLI[S.nd]:'')+' 소식':'소식';
+  $('nday-list').innerHTML=!S.nd?`<div class="empty sm">달력에서 날짜를 골라 주세요.</div>`:l.length?l.map(newsItem).join(''):`<div class="empty sm">이날은 소식이 없어요.</div>`;
+}
 function renderNews(){
+  renderNewsCal();
   $('n-title').textContent=`${S.season} 시즌 소식`;
   const sn=seasonNews(),tags=NTAGS.filter(t=>sn.some(n=>n.tag===t));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
   $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>n.tag===t).length}</small></button>`).join('');
-  const l=sn.filter(n=>!S.ntag||n.tag===S.ntag);
+  const q=(S.nq||'').trim(),l=sn.filter(n=>(!S.ntag||n.tag===S.ntag)&&(!q||[n.title,n.summary,n.tag,...(n.sources||[]).map(x=>x&&x.name)].join(' ').includes(q)));
   const st=S.meta['news-state']||{};
-  $('n-sum').textContent=st.lastRun?`매시간 확인 · 마지막 확인 ${String(st.lastRun).slice(5,16).replace('T',' ')}`:'매시간 새 소식을 확인해요.';
+  $('n-sum').textContent=q?`'${q}' 검색 결과 ${l.length}건`:st.lastRun?`매시간 확인 · 마지막 확인 ${String(st.lastRun).slice(5,16).replace('T',' ')}`:'매시간 새 소식을 확인해요.';
   let h='',cur='';l.forEach(n=>{const mo=(n.date||'').slice(0,7);if(mo!==cur){cur=mo;h+=`<h3 class="nmon">${+mo.slice(0,4)}년 ${+mo.slice(5,7)}월</h3>`}h+=newsItem(n)});
   $('n-list').innerHTML=h||`<div class="empty">${S.loaded?`${S.season} 시즌 소식이 아직 없어요.`:'불러오는 중…'}</div>`}
 const PGROUPS=[['감독·코치',['감독','코치']],['투수',['투수']],['포수',['포수']],['내야수',['내야수']],['외야수',['외야수']]];
@@ -620,7 +649,7 @@ function render(){
 
 addEventListener('hashchange',e=>{const was=(String(e.oldURL||'').split('#')[1]||'home');if(view()==='game'&&!was.startsWith('g-'))S.from=['home','games','standings','records','roster','players'].includes(was)?was:'home';render();
   if(view()==='games'&&S.focusGame){const r=$('games-t').querySelector(`tr[data-g="${S.focusGame}"]`);S.focusGame=null;if(r){r.scrollIntoView({block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600);return}}if(S.scrollPlayer&&view()==='records'){S.scrollPlayer=false;$('player').scrollIntoView({block:'start'})}else{S.scrollPlayer=false;scrollTo({top:0})}});
-$('season').addEventListener('change',e=>{S.auto=false;S.scope=null;S.gm=undefined;S.season=+e.target.value;S.month=null;S.date=null;S.player=null;$('q').value='';if(view()==='home')render();else location.hash='home'});
+$('season').addEventListener('change',e=>{S.auto=false;S.scope=null;S.gm=undefined;S.nm=null;S.nq='';S.season=+e.target.value;S.month=null;S.date=null;S.player=null;$('q').value='';if(view()==='home')render();else location.hash='home'});
 $('prev').addEventListener('click',()=>{S.auto=false;if(S.month>-1){S.month--;render()}});
 $('next').addEventListener('click',()=>{S.auto=false;if(S.month<12){S.month++;render()}});
 $('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||!b.dataset.d)return;e.stopPropagation();S.auto=false;S.date=b.dataset.d;renderCal();renderDay()});
@@ -628,6 +657,14 @@ $('search').addEventListener('submit',e=>{e.preventDefault();doSearch($('q').val
 $('q').addEventListener('input',e=>doSearch(e.target.value));
 ['f-opp','f-ha','f-res'].forEach(i=>$(i).addEventListener('change',renderGames));
 $('pl-tab').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;S.pg=b.dataset.g;renderPlayers()});
+$('ndays').addEventListener('click',e=>{const b=e.target.closest('[data-nd]');if(!b)return;e.stopPropagation();S.nd=b.dataset.nd;renderNewsCal()});
+$('nprev').addEventListener('click',()=>{if(S.nm>-1){S.nm--;renderNewsCal()}});
+$('nnext').addEventListener('click',()=>{if(S.nm<12){S.nm++;renderNewsCal()}});
+$('ntoday').addEventListener('click',()=>{const t=today(),i=nIdx(t);if(i!=null){S.nm=i;S.nd=t}renderNewsCal()});
+$('n-search').addEventListener('submit',e=>{e.preventDefault();const q=$('nq').value.trim(),m=q.match(/^(\d{1,2})[\/.\-월]\s*(\d{1,2})/);
+  if(m){const mm=+m[1],dd=+m[2],y=mm>=11&&!(S.season-1<0)&&nIdx(ymd(S.season-1,mm,dd))!=null&&!S.news.some(n=>n.date===ymd(S.season,mm,dd))?S.season-1:S.season,ds=ymd(y,mm,dd),i=nIdx(ds);if(i!=null){S.nm=i;S.nd=ds}S.nq='';renderNews();return}
+  S.nq=q;renderNews()});
+$('nq').addEventListener('input',e=>{if(!e.target.value.trim()){S.nq='';renderNews()}});
 $('n-tag').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;S.ntag=b.dataset.t;renderNews()});
 $('f-m').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;S.gm=b.dataset.m===''?'':+b.dataset.m;renderGames()});
 document.addEventListener('click',e=>{const bk=e.target.closest('a.back[data-bd]');if(bk){const dt=bk.dataset.bd;if(bk.getAttribute('href')==='#games'){S.auto=false;S.season=+dt.slice(0,4);S.gm=+dt.slice(5,7);S.focusGame=bk.dataset.bid||null}else if(bk.getAttribute('href')==='#home'&&dt)goDate(dt)}
