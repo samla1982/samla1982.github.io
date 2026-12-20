@@ -233,10 +233,16 @@ td.res{white-space:normal;text-align:left;color:var(--mute);font-size:13px;min-w
 <section class="view hide" id="v-game"></section>
 
 <style>
-.bars .row{display:grid;grid-template-columns:4.5em minmax(0,1fr) 7em;gap:10px;align-items:center;padding:6px 0}
+.bars .row{display:grid;grid-template-columns:3em minmax(0,1fr) 2.2em 2.2em 3.6em;gap:8px;align-items:center;padding:6px 0;font-variant-numeric:tabular-nums}
+.bars.has-d .row{grid-template-columns:3em minmax(0,1fr) 2.2em 2.2em 2.2em 3.6em}
+.bars .row>span{font-weight:700;white-space:nowrap}
+.bars .row>.n,.bars .row>.p{text-align:right;font-size:14px}
+.bars .row>.p{font-weight:800}
+.bars .row.hd{padding:0 0 2px}
+.bars .row.hd>span{font-size:12px;color:var(--mute)}
+.bars .row.hd>.cw{color:var(--win)}.bars .row.hd>.cl{color:var(--lose)}
 .bars .bar{height:22px;background:var(--soft);border-radius:6px;overflow:hidden;display:flex}
 .bars .bar i{display:block;height:100%}.bars .w{background:var(--win)}.bars .l{background:var(--lose)}.bars .d{background:var(--mute)}
-.bars .row span:last-child{font-size:14px;color:var(--mute);font-weight:700;text-align:right}
 .ss td{font-weight:800;color:var(--blue2)}
 </style>
 <section class="view hide" id="v-standings">
@@ -575,15 +581,17 @@ function renderGame(id){
 }
 
 function bars(el,groups){
-  el.innerHTML=groups.map(([lab,r,extra])=>{const t=r.W+r.L+r.D||1;return `<div class="row"><span>${esc(lab)}</span><div class="bar" aria-label="${esc(lab)} ${r.W}승 ${r.L}패 ${r.D}무"><i class="w" style="width:${r.W/t*100}%"></i><i class="d" style="width:${r.D/t*100}%"></i><i class="l" style="width:${r.L/t*100}%"></i></div><span>${r.W}-${r.L}${r.D?'-'+r.D:''}${extra?' · '+extra:''}</span></div>`}).join('')||'<div class="empty">경기가 쌓이면 보여요.</div>';
+  const hasD=groups.some(([,r])=>r.D);el.classList.toggle('has-d',hasD);
+  const hd=`<div class="row hd" aria-hidden="true"><span></span><span></span><span class="n cw">승</span><span class="n cl">패</span>${hasD?'<span class="n">무</span>':''}<span class="p">승률</span></div>`;
+  el.innerHTML=groups.length?hd+groups.map(([lab,r])=>{const t=r.W+r.L+r.D||1;return `<div class="row"><span>${esc(lab)}</span><div class="bar" role="img" aria-label="${esc(lab)} ${r.W}승 ${r.L}패 ${r.D}무, 승률 ${f3(pctOf(r))}"><i class="w" style="width:${r.W/t*100}%"></i><i class="d" style="width:${r.D/t*100}%"></i><i class="l" style="width:${r.L/t*100}%"></i></div><span class="n">${r.W}</span><span class="n">${r.L}</span>${hasD?`<span class="n">${r.D}</span>`:''}<span class="p">${f3(pctOf(r))}</span></div>`}).join(''):'<div class="empty">경기가 쌓이면 보여요.</div>';
 }
 function renderStandings(){
   const st=standings();
   $('st-asof').textContent=st?`${st.asOf||''} 기준 (KBO 팀 순위)`:'순위표는 시즌 중 자동 업데이트 때 함께 받아와요.';
   $('st-wrap').innerHTML=st&&st.rows?`<table class="fix1"><thead><tr><th class="l">순위 · 팀</th><th>경기</th><th>승</th><th>패</th><th>무</th><th>승률</th><th>게임차</th><th>최근10</th><th>연속</th></tr></thead><tbody>${st.rows.map(r=>`<tr class="${r.team==='SS'?'ss':''}"><td class="l"><span class="ord">${esc(r.rank)}</span>${esc(r.name||tn(r.team))}</td><td>${esc(r.G)}</td><td>${esc(r.W)}</td><td>${esc(r.L)}</td><td>${esc(r.D)}</td><td>${esc(r.pct)}</td><td>${esc(r.gb)}</td><td>${esc(r.last10||'')}</td><td>${esc(r.streak||'')}</td></tr>`).join('')}</tbody></table>`:'';
   const gs=sgReg(),byM={};gs.forEach(g=>{const m=+g.date.slice(5,7);(byM[m]=byM[m]||[]).push(g)});
-  bars($('by-month'),Object.keys(byM).sort((a,b)=>a-b).map(m=>[m+'월',rec(byM[m]),'승률 '+f3(pctOf(rec(byM[m])))]));
-  bars($('by-ha'),[['홈',rec(gs.filter(g=>g.home))],['원정',rec(gs.filter(g=>!g.home))]].filter(x=>x[1].W+x[1].L+x[1].D).map(([l,r])=>[l,r,'승률 '+f3(pctOf(r))]));
+  bars($('by-month'),Object.keys(byM).sort((a,b)=>a-b).map(m=>[m+'월',rec(byM[m])]));
+  bars($('by-ha'),[['홈',rec(gs.filter(g=>g.home))],['원정',rec(gs.filter(g=>!g.home))]].filter(x=>x[1].W+x[1].L+x[1].D).map(([l,r])=>[l,r]));
   const by={};gs.forEach(g=>{const o=by[g.opp]=by[g.opp]||{g:[],rs:0,ra:0};o.g.push(g);o.rs+=g.score.ss;o.ra+=g.score.opp});
   const rows=Object.entries(by).sort((a,b)=>pctOf(rec(b[1].g))-pctOf(rec(a[1].g)));
   $('h2h').innerHTML=`<thead><tr><th class="l">상대</th><th>경기</th><th>승</th><th>패</th><th>무</th><th>승률</th><th>득점</th><th>실점</th><th>최근</th></tr></thead><tbody>${rows.map(([o,v])=>{const r=rec(v.g);return `<tr><td class="l">${esc(tn(o))}</td><td>${v.g.length}</td><td>${r.W}</td><td>${r.L}</td><td>${r.D}</td><td>${f3(pctOf(r))}</td><td>${v.rs}</td><td>${v.ra}</td><td>${v.g.slice(-5).map(g=>resK[g.result]).join('')}</td></tr>`}).join('')||'<tr><td colspan="9">경기가 쌓이면 보여요.</td></tr>'}</tbody>`;
