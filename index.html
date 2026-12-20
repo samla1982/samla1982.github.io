@@ -140,7 +140,7 @@ body[data-v=news] .hero{display:none}
 .mslog li b{font-weight:800}.mslog li .w{font-weight:700}.mslog li small{color:var(--mute);font-weight:600;font-size:12px}
 .mslog .sc{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;background:var(--soft);color:var(--mute)}.mslog .sc.tot{background:var(--blue2);color:#fff}
 .mslog .yr{color:var(--mute);font-weight:800;font-variant-numeric:tabular-nums;min-width:2.6em}.mslog .warn{color:var(--lose);font-size:11px;font-weight:800}
-.msctl .mtabs{margin:0 0 10px}.msctl .msf{margin:0 0 10px}.mstt{margin-top:4px;font-size:12px;color:var(--mute);font-weight:700}.msd{margin-top:6px;font-size:12.5px;color:var(--mute);line-height:1.5}
+.msctl .msf{margin:0 0 10px}.msctl .msrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}.msctl .msrow .mtabs{margin:0}#v-milestones h2{margin-bottom:14px}.msctl select{height:38px;border:1px solid var(--line);border-radius:10px;background-color:var(--bg);color:var(--ink);padding:0 30px 0 12px;font:inherit;font-size:14px;font-weight:700;min-width:120px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 16px) 16px,calc(100% - 11px) 16px;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}.mstt{margin-top:4px;font-size:12px;color:var(--mute);font-weight:700}.msd{margin-top:6px;font-size:12.5px;color:var(--mute);line-height:1.5}
 .msmore{display:block;margin:14px auto 0;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .plsub{margin:14px 0 6px;font-size:14px;font-weight:800;color:var(--mute)}.plsub small{font-weight:700;margin-left:4px}
 .plnote{margin:-2px 0 8px;color:var(--mute);font-size:13px}.moves .cd{color:var(--mute);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}.moves a.src{font-size:12px;color:var(--mute);margin-left:4px}.moves .tg{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;display:inline-block;margin:0 4px 0 0;vertical-align:1px}.pc.mil .no{display:none}.pc.mil{padding-left:14px}
@@ -634,19 +634,18 @@ function msMetricOk(k){return S.msm.k==='all'||S.msm.k===k}
 function msCard(o){return `<div class="msc"><div class="h"><b>${esc(o.name)}${o.tag||''}</b>${o.badge?`<span class="mst ${o.badgeCls||'pln'}">${esc(o.badge)}</span>`:''}</div>${o.title?`<div class="mstt">${esc(o.title)}</div>`:''}<div class="t">${o.goal}</div><div class="m"><span>${o.left||''}</span><span>${o.right||''}</span></div>${o.detail?`<div class="msd">${o.detail}</div>`:''}${o.p!=null?`<div class="msbar" role="progressbar" aria-valuenow="${Math.round(o.p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(2,Math.min(100,o.p)).toFixed(1)}%"></i></div>`:''}</div>`}
 function msSec(title,cards,sub){return cards.length?`<h3 class="msh">${esc(title)}${sub?` <small>${esc(sub)}</small>`:''}</h3><div class="msgrid">${cards.join('')}</div>`:''}
 function msChips(attr,opts,cur){return `<div class="mtabs scroll" role="group">${opts.map(([k,l])=>`<button type="button" data-${attr}="${esc(k)}" aria-pressed="${String(cur)===String(k)}">${esc(l)}</button>`).join('')}</div>`}
+function msSel(id,lab,opts,cur){return `<select id="${id}" aria-label="${esc(lab)}">${opts.map(([k,l])=>`<option value="${esc(k)}"${String(cur)===String(k)?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
+const MS_COMP=[['regular','정규시즌'],['post','포스트시즌'],['young','최연소 기록']],MS_MODE=[['up','달성 예정'],['imm','달성 임박'],['done','달성 완료']];
 function renderMilestones(){
   const M=S.ms;
   if(!M){$('ms-ctl').innerHTML='';$('ms-sub').textContent='';$('ms-body').innerHTML=`<div class="empty">${S.msErr?'달성 기록 자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.':'불러오는 중…'}</div>`;if(!S.msErr)loadMs();return}
   const m=S.msm=S.msm||{c:'regular',mode:'up',sc:'career',r:'hitter',k:'all',y:'',pst:'all',pr:'all',pk:'all'};
   if(m.c==='post')return msPost();
   if(m.c==='young')return msYoung();
-  if(m.r==='team'&&m.sc==='lions')m.sc='career';
+  if(m.sc!=='season')m.sc='career';
   const metrics=MSM[m.r];if(m.k!=='all'&&!metrics.some(x=>x[0]===m.k))m.k='all';
-  const ctl=[msChips('mc',[['regular','정규시즌'],['post','포스트시즌'],['young','최연소 기록']],m.c),msChips('mm',[['up','달성 예정'],['imm','달성 임박'],['done','달성 완료']],m.mode),msChips('msc',[['season','시즌'],['career','통산'],['lions','라이온즈']],m.sc)];
-  if(m.mode==='done'){const ys=msYears();if(!ys.includes(m.y))m.y=msSeason(2027).n?'2027':'2026';ctl.push(`<div class="msf"><select id="ms-year" aria-label="달성 연도">${ys.map(y=>`<option value="${y}"${y===m.y?' selected':''}>${y==='all'?'전체 연도':y+'년'}</option>`).join('')}</select></div>`)}
-  ctl.push(msChips('mr',[['hitter','타자'],['pitcher','투수'],['team','팀']],m.r),msChips('mk',[['all','전체'],...metrics.map(x=>[x[0],x[1]])],m.k));
-  $('ms-ctl').innerHTML=ctl.join('');
-  if(m.sc==='lions'){$('ms-sub').textContent='삼성 라이온즈 소속으로 쌓은 정규시즌 기록만 모아요(다른 팀 기록 제외).';$('ms-body').innerHTML='<div class="empty">라이온즈 기록은 선수마다 연도별 KBO 기록을 모아 삼성 소속 기록만 따로 더하는 중이에요. 자료가 모이면 여기에 보여요.</div>';return}
+  let yr='';if(m.mode==='done'){const ys=msYears();if(!ys.includes(m.y))m.y=msSeason(2027).n?'2027':'2026';yr=msSel('ms-year','달성 연도',ys.map(y=>[y,y==='all'?'전체 연도':y+'년']),m.y)}
+  $('ms-ctl').innerHTML=`<div class="msf">${msSel('ms-c','기록 구분',MS_COMP,m.c)}${msSel('ms-m','달성 상태',MS_MODE,m.mode)}</div><div class="msrow">${msChips('msc',[['season','시즌'],['career','통산']],m.sc)}${yr}</div><div class="msf">${msSel('ms-r','타자·투수·팀',[['hitter','타자'],['pitcher','투수'],['team','팀']],m.r)}${msSel('ms-k','항목',[['all','전체'],...metrics.map(x=>[x[0],x[1]])],m.k)}</div>`;
   if(m.mode==='done')return msDone();
   return m.sc==='career'?msUpCareer():msUpSeason();
 }
@@ -715,7 +714,7 @@ function msDone(){
 function msPost(){
   const m=S.msm,M=S.ms,sq=msSquad(),our=(role,n)=>!sq||sq.has(role+'|'+n);if(!['up','imm','done'].includes(m.pm))m.pm='done';
   const MK=[...new Set((M.ps26||[]).map(r=>r[4]))];if(m.pk!=='all'&&!MK.includes(m.pk))m.pk='all';
-  $('ms-ctl').innerHTML=[msChips('mc',[['regular','정규시즌'],['post','포스트시즌'],['young','최연소 기록']],m.c),msChips('pm',[['up','달성 예정'],['imm','달성 임박'],['done','달성 완료']],m.pm),msChips('pst',[['all','포스트시즌 전체'],['PO','플레이오프'],['KS','한국시리즈']],m.pst),msChips('pr',[['all','전체'],['타자','타자'],['투수','투수']],m.pr),msChips('pk',[['all','전체'],...MK.map(x=>[x,x])],m.pk)].join('');
+  $('ms-ctl').innerHTML=`<div class="msf">${msSel('ms-c','기록 구분',MS_COMP,m.c)}${msSel('ms-pm','달성 상태',MS_MODE,m.pm)}</div><div class="msf">${msSel('ms-pst','시리즈',[['all','포스트시즌 전체'],['PO','플레이오프'],['KS','한국시리즈']],m.pst)}${msSel('ms-pr','타자·투수',[['all','타자·투수'],['타자','타자'],['투수','투수']],m.pr)}${msSel('ms-pk','항목',[['all','전체 항목'],...MK.map(x=>[x,x])],m.pk)}</div>`;
   if(m.pm!=='done'){$('ms-sub').textContent='2027 포스트시즌 기록이에요.';$('ms-body').innerHTML='<div class="empty">2027 포스트시즌이 열리면 시리즈별 기록이 여기에 쌓여요. 2026 포스트시즌 기록은 \'달성 완료\'에서 볼 수 있어요.</div>';return}
   const list=(M.ps26||[]).filter(([d,name,role,scope,it])=>(m.pst==='all'?scope==='PS':scope===m.pst)&&(m.pr==='all'||role===m.pr)&&(m.pk==='all'||it===m.pk)&&our(role,name)).sort((a,b)=>b[0].localeCompare(a[0])||a[1].localeCompare(b[1],'ko')||b[5]-a[5]);
   $('ms-sub').textContent=`2026 포스트시즌(플레이오프·한국시리즈 각 5경기) · 지금 선수단 선수가 1, 3, 5, 10, 15 … 60에 처음 닿은 날 · ${msN(list.length)}건`;
@@ -723,7 +722,7 @@ function msPost(){
   $('ms-body').innerHTML=list.length?`<div class="msgrid">${list.slice(0,400).map(([d,name,role,scope,it,t,opp,fin])=>msCard({name,badge:lab[scope]||scope,goal:`${esc(lab[scope]||scope)} <b>${msN(t)}${/^\d/.test(it)?' ':''}${esc(it==='승리'?'승':it)}</b> 달성`,left:`${msDay(d)} · vs ${esc(opp)}`,right:`최종 ${esc(fin)}`})).join('')}</div>`:'<div class="empty">조건에 맞는 기록이 없어요.</div>';
 }
 function msYoung(){
-  const m=S.msm;$('ms-ctl').innerHTML=msChips('mc',[['regular','정규시즌'],['post','포스트시즌'],['young','최연소 기록']],m.c);
+  const m=S.msm;$('ms-ctl').innerHTML=`<div class="msf">${msSel('ms-c','기록 구분',MS_COMP,m.c)}</div>`;
   $('ms-sub').textContent='구단(삼성) 최연소 기록과 삼성 선수가 가진 KBO 리그 최연소 기록이에요.';
   $('ms-body').innerHTML='<div class="empty">최연소 기록은 공식 기록·보도로 확인된 것만 싣기 위해 조사하는 중이에요. 확인되는 대로 여기에 넣을게요.</div>';
 }
@@ -927,9 +926,8 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||!
 $('search').addEventListener('submit',e=>{e.preventDefault();doSearch($('q').value)});
 $('q').addEventListener('input',e=>doSearch(e.target.value));
 ['f-opp','f-ha','f-res'].forEach(i=>$(i).addEventListener('change',renderGames));
-$('ms-ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.msm)return;const m=S.msm,d=b.dataset;
-  if(d.mc){m.c=d.mc}else if(d.mm){m.mode=d.mm;m.y=''}else if(d.msc){m.sc=d.msc;m.y=''}else if(d.mr){m.r=d.mr}else if(d.mk){m.k=d.mk}else if(d.pm){m.pm=d.pm}else if(d.pst){m.pst=d.pst}else if(d.pr){m.pr=d.pr}else if(d.pk){m.pk=d.pk}else return;renderMilestones()});
-$('ms-ctl').addEventListener('change',e=>{if(e.target.id==='ms-year'&&S.msm){S.msm.y=e.target.value;renderMilestones()}});
+$('ms-ctl').addEventListener('click',e=>{const b=e.target.closest('button[data-msc]');if(!b||!S.msm)return;S.msm.sc=b.dataset.msc;S.msm.y='';renderMilestones()});
+$('ms-ctl').addEventListener('change',e=>{const m=S.msm,v=e.target.value,k={'ms-c':'c','ms-m':'mode','ms-r':'r','ms-k':'k','ms-year':'y','ms-pm':'pm','ms-pst':'pst','ms-pr':'pr','ms-pk':'pk'}[e.target.id];if(!m||!k)return;m[k]=v;if(k==='mode')m.y='';renderMilestones()});
 $('pl-tab').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;S.pg=b.dataset.g;renderPlayers()});
 $('ndays').addEventListener('click',e=>{const b=e.target.closest('[data-nd]');if(!b)return;e.stopPropagation();S.nd=b.dataset.nd;renderNewsCal()});
 $('nprev').addEventListener('click',()=>{if(S.nm>-1){S.nm--;renderNewsCal()}});
