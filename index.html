@@ -29,7 +29,7 @@ button,select,input{font:inherit;color:inherit}
 <style>
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
-.logo{font-weight:900;font-size:22px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}.logo b{color:var(--blue2)}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.02em;text-decoration:none;color:var(--blue2)}.logo b{color:inherit;font-weight:inherit}
 nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
 nav a{padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:700;font-size:15px;white-space:nowrap}
 .logo{white-space:nowrap}
@@ -123,7 +123,7 @@ body[data-v=news] .hero{display:none}
 .pc .no{flex:none;min-width:2.3em;text-align:center;font-family:"Barlow Condensed",Pretendard,sans-serif;font-weight:800;font-size:22px;color:var(--blue2)}
 .pc .nm{font-weight:700;line-height:1.25}.pc .nm small{display:block;color:var(--mute);font-weight:600;font-size:12px}
 .plsub{margin:14px 0 6px;font-size:14px;font-weight:800;color:var(--mute)}.plsub small{font-weight:700;margin-left:4px}
-.plnote{margin:-2px 0 8px;color:var(--mute);font-size:13px}.pc.mil .no{display:none}.pc.mil{padding-left:14px}
+.plnote{margin:-2px 0 8px;color:var(--mute);font-size:13px}.moves .cd{color:var(--mute);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}.moves .tg{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;display:inline-block;margin:0 4px 0 0;vertical-align:1px}.pc.mil .no{display:none}.pc.mil{padding-left:14px}
 #pl-sum{color:var(--mute);font-size:14px;line-height:1.6;margin:10px 0 18px}#pl-sum>span{display:block}#pl-sum>span+span{font-size:13px}
 #pl-sum a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .pc.left{opacity:.55}.pc.left .nm{text-decoration:line-through}.pc .tg{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:4px;text-decoration:none;display:inline-block}
@@ -477,17 +477,16 @@ const SQ_POS=['투수','포수','내야수','외야수'],SQ_STAFF=['1군','1군 
 function renderSquad(Q,P){
   const byNo=(a,b)=>(parseInt(a.no,10)||999)-(parseInt(b.no,10)||999)||String(a.name).localeCompare(String(b.name),'ko');
   const kb=new Map();if(P&&P.groups)Object.values(P.groups).forEach(l=>(l||[]).forEach(x=>{if(x&&x.name)kb.set(x.name+'|'+(x.no||''),x)}));
-  const left=new Map(((P&&P.left)||[]).map(x=>[x.name,x])),joined=(P&&P.joined)||[];
   const staff=Q.staff||[],mil=Q.military||[],rk=(Q.rookies&&Q.rookies.list)||[],pp=k=>[...((Q.players||{})[k]||[])].sort(byNo);
   const tabs=[['코칭스태프',staff.length],...SQ_POS.map(k=>[k,pp(k).length]),['군입대',mil.length],['신입단',rk.length]].filter(([,n])=>n);
   if(S.pg&&!tabs.some(([t])=>t===S.pg))S.pg='';
   $('pl-tab').innerHTML=`<button type="button" data-g="" aria-pressed="${!S.pg}">전체</button>`+tabs.map(([t,n])=>`<button type="button" data-g="${esc(t)}" aria-pressed="${S.pg===t}">${esc(t)}<small>${n}</small></button>`).join('');
   const np=SQ_POS.reduce((n,k)=>n+pp(k).length,0),url=/^https:\/\/www\.samsunglions\.com\//.test(Q.url||'')?Q.url:'https://www.samsunglions.com/roster/roster_index.asp';
-  $('pl-sum').innerHTML=`<span>선수 ${np}명 · 코칭스태프 ${staff.length}명${mil.length?` · 군입대 ${mil.length}명`:''}</span><span>${Q.asOf?`${esc(String(Q.asOf).slice(0,10))} 기준 · `:''}출처: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(Q.source||'삼성 라이온즈 홈페이지')}</a></span>`;
-  const mv=[...left.values()].map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.note||'')}</li>`),mj=joined.map(x=>`<li><b>${esc(x.name)}</b> ${esc(x.pos||'')} ${esc(x.note||'')}</li>`);
-  $('pl-moves').innerHTML=(!S.pg&&(mv.length||mj.length))?`<div class="moves">${mj.length?`<h3>새로 온 선수</h3><ul>${mj.join('')}</ul>`:''}${mv.length?`<h3 style="margin-top:8px">떠난 선수</h3><ul>${mv.join('')}</ul>`:''}</div>`:'';
+  $('pl-sum').innerHTML=`<span>선수 ${np}명 · 코칭스태프 ${staff.length}명${mil.length?` · 군입대 ${mil.length}명`:''}</span><span>${Q.checkedAt||Q.asOf?`${esc(String(Q.checkedAt||Q.asOf).slice(0,10))} 기준 · `:''}출처: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(Q.source||'삼성 라이온즈 홈페이지')}</a></span>`;
+  const ch=(Array.isArray(Q.changes)?Q.changes:[]).filter(c=>c&&c.text).slice(0,8),CK={in:'in',back:'in',out:'out',mil:'out'};
+  $('pl-moves').innerHTML=(!S.pg&&ch.length)?`<div class="moves"><h3>최근 변동</h3><ul>${ch.map(c=>`<li><span class="cd">${esc(String(c.d||'').slice(5).replace('-','.'))}</span>${CK[c.k]?`<span class="tg ${CK[c.k]}">${CK[c.k]==='in'?'합류':'이탈'}</span>`:''} ${esc(c.text)}</li>`).join('')}</ul></div>`:'';
   const chip=(no,name,sub,cls,tag)=>`<div class="pc${cls||''}"><span class="no">${esc(no||'–')}</span><span class="nm">${esc(name)}${tag||''}<small>${esc(sub||'')}</small></span></div>`;
-  const pchip=x=>{const lf=left.get(x.name),k=kb.get(x.name+'|'+(x.no||''));return chip(x.no,x.name,k&&k.birth?String(k.birth).slice(0,4)+'년생':'',lf?' left':'',lf?'<span class="tg out">떠남</span>':'')};
+  const pchip=x=>{const k=kb.get(x.name+'|'+(x.no||''));return chip(x.no,x.name,k&&k.birth?String(k.birth).slice(0,4)+'년생':'')};
   const show=t=>!S.pg||S.pg===t,sec=(t,n,body,note)=>`<h3 class="plg">${esc(t)} <small>${n}명</small></h3>${note||''}<div class="plgrid">${body}</div>`,out=[];
   if(show('코칭스태프')&&staff.length){const teams=[...SQ_STAFF,...new Set(staff.map(x=>x.team).filter(t=>!SQ_STAFF.includes(t)))];
     out.push(`<h3 class="plg">코칭스태프 <small>${staff.length}명</small></h3>`+teams.map(t=>{const l=staff.filter(x=>x.team===t);return l.length?`<h4 class="plsub">${esc(t)}<small>${l.length}</small></h4><div class="plgrid">${l.map(x=>chip(x.no,x.name,x.role)).join('')}</div>`:''}).join(''))}
