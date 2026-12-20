@@ -544,18 +544,20 @@ function milNews(){/* 선수단 현황의 군입대 명단(지난 전역 dischar
   const url=/^https:\/\/www\.samsunglions\.com\//.test(Q.url||'')?Q.url:'https://www.samsunglions.com/roster/roster_index.asp',seen=new Set(),out=[];
   [...(squadNow(Q).mil||[]),...(Array.isArray(Q.discharged)?Q.discharged:[])].forEach(x=>{
     const u=String((x&&x.until)||'');if(!x||!x.name||!/^\d{4}-\d\d-\d\d$/.test(u))return;
-    const key=x.name+'|'+u;if(u>t||seen.has(key))return;seen.add(key);
-    const y=+u.slice(0,4),m=+u.slice(5,7),d=+u.slice(8,10),who=(x.pos?x.pos+' ':'')+x.name+josa(x.name,'이','가');
-    out.push({id:'mil-'+key,mil:1,date:u,season:m>=11?y+1:y,tag:'구단',official:false,title:`${x.name} 전역`,
-      summary:`${who} ${y}년 ${m}월 ${d}일에 전역했어요. 구단 홈페이지 군입대 명단에 적힌 날짜예요.`,
+    const key=x.name+'|'+u;if(seen.has(key))return;seen.add(key);
+    const y=+u.slice(0,4),m=+u.slice(5,7),d=+u.slice(8,10),up=u>t,who=(x.pos?x.pos+' ':'')+x.name+josa(x.name,'이','가');
+    out.push({id:'mil-'+key,mil:1,up,date:u,season:m>=11?y+1:y,tag:'구단',official:false,title:`${x.name} 전역${up?' 예정':''}`,
+      summary:`${who} ${y}년 ${m}월 ${d}일에 전역${up?'할 예정이에요':'했어요'}. 구단 홈페이지 군입대 명단에 적힌 날짜예요.`,
       sources:[{name:'삼성 라이온즈 홈페이지',url}]});
   });
   S.mnk=k;S.mn=out;return out;
 }
 const seasonNews=()=>{
-  return [...S.news.filter(n=>nSeason(n)===S.season),...milNews().filter(n=>n.season===S.season)]
+  return [...S.news.filter(n=>nSeason(n)===S.season),...milNews().filter(n=>!n.up&&n.season===S.season)]
     .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.mil||0)-(b.mil||0))};
-const newsOn=ds=>seasonNews().filter(n=>n.date===ds);
+/* 달력에는 아직 오지 않은 전역일도 표시한다(소식 목록·홈 최근 소식에는 전역일 당일부터) */
+const calNews=()=>[...seasonNews(),...milNews().filter(n=>n.up&&n.season===S.season)];
+const newsOn=ds=>calNews().filter(n=>n.date===ds);
 function newsItem(n){const sr=srcs(n),u=sr[0]?.url;
   return `<article class="nitem"><div class="nmeta"><span class="ntag">${esc(n.tag||'소식')}</span>${n.official?'<span class="noff">구단 발표</span>':''}<span>${esc(n.date?sdate(n.date):'')}</span></div>
   <h3>${u?`<a href="${esc(u)}" rel="noopener">${esc(n.title)}</a>`:esc(n.title)}</h3>${n.summary?`<p>${esc(n.summary)}</p>`:''}
@@ -565,8 +567,8 @@ function renderNewsHome(){const l=seasonNews().slice(0,3);
   $('n-home').innerHTML=l.length?l.map(n=>{const u=srcs(n)[0]?.url;return `<a class="nrow" href="${u?esc(u):'#news'}"${u?' rel="noopener"':''}><small>${esc(n.date?sdate(n.date):'')}</small><span class="ntag">${esc(n.tag||'소식')}</span><b>${esc(n.title)}</b><span class="src">${esc(srcs(n)[0]?.name||'')}</span></a>`}).join(''):`<div class="empty sm">${S.loaded?'새 소식이 들어오면 여기에 모여요.':'불러오는 중…'}</div>`}
 const nIdx=ds=>{const y=+ds.slice(0,4),m=+ds.slice(5,7);return y===S.season?m:y===S.season-1&&m>=11?m-12:null};
 function renderNewsCal(){
-  const sn=seasonNews(),by={};sn.forEach(n=>(by[n.date]=by[n.date]||[]).push(n));const t=today();
-  if(S.nm==null||S.nSeason!==S.season){S.nSeason=S.season;const last=sn[0];
+  const sn=calNews(),by={};sn.forEach(n=>(by[n.date]=by[n.date]||[]).push(n));const t=today();
+  if(S.nm==null||S.nSeason!==S.season){S.nSeason=S.season;const last=sn.find(n=>!n.up);
     if(last&&nIdx(last.date)!=null){S.nm=nIdx(last.date);S.nd=last.date}else{const ti=nIdx(t);S.nm=ti!=null?ti:1;S.nd=ti!=null?t:''}}
   const y=S.nm<=0?S.season-1:S.season,m=S.nm<=0?S.nm+12:S.nm,first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
   $('ncal-t').textContent=`${y}년 ${m}월`;
@@ -806,15 +808,15 @@ const noIsMain=n=>!noLead0(n)&&+n<100;
 const noDot=s=>String(s||'').slice(0,10).replace(/-/g,'.');
 const noKey=s=>String(s??'').replace(/\s/g,'').toLowerCase();
 function noLoad(){
-  if(S.nd||S.ndLoading||S.ndErr)return;S.ndLoading=true;
+  if(S.numD||S.numLoading||S.numErr)return;S.numLoading=true;
   fetch('data/numbers.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json()})
-    .then(j=>{if(!j||!j.nums||!j.retired)throw new Error('bad');S.nd=j;S.nb=null})
-    .catch(()=>{S.ndErr=true})
-    .finally(()=>{S.ndLoading=false;if(view()==='players'&&location.hash==='#numbers')renderPlayers()});
+    .then(j=>{if(!j||!j.nums||!j.retired)throw new Error('bad');S.numD=j;S.nb=null})
+    .catch(()=>{S.numErr=true})
+    .finally(()=>{S.numLoading=false;if(view()==='players'&&location.hash==='#numbers')renderPlayers()});
 }
 function noSeason(Q){const a=String((Q&&(Q.checkedAt||Q.asOf))||''),y=+a.slice(0,4)||S.season,m=+a.slice(5,7)||1;return m>=11?y+1:y}
 function noBuild(){
-  const D=S.nd,Q=S.meta.squad;
+  const D=S.numD,Q=S.meta.squad;
   const key=[(Q&&(Q.checkedAt||Q.asOf))||'',(S.news||[]).length,((S.news||[])[0]||{}).id||''].join('|');
   if(S.nb&&S.nbk===key)return S.nb;
   const sq=Q&&Q.players?squadNow(Q):{staff:[],PL:{},mil:[],mv:[]};
@@ -873,8 +875,8 @@ function noPanel(B){
     +(n.rows.length?`<h4 class="noh">역대 주인 <small>${people}명 · 최근 순</small></h4><ol class="notl">${[...n.rows].reverse().map(li).join('')}</ol>`:'<p class="nonone">이 번호를 쓴 기록이 없어요.</p>');
 }
 function renderNumbers(){
-  const D=S.nd,Q=S.meta.squad,msg=t=>{$('no-sub').textContent='';$('no-ret').innerHTML='';$('no-cnt').textContent='';$('no-grid').innerHTML=`<div class="empty">${t}</div>`;$('no-grid2').innerHTML='';$('no-more').classList.add('hide');$('no-pan').innerHTML='';$('no-pan').classList.remove('open');$('no-back').classList.add('hide');$('no-src').innerHTML=''};
-  if(!D){noLoad();msg(S.ndErr?'등번호 자료를 불러오지 못했어요. 새로고침해 주세요.':'불러오는 중…');return}
+  const D=S.numD,Q=S.meta.squad,msg=t=>{$('no-sub').textContent='';$('no-ret').innerHTML='';$('no-cnt').textContent='';$('no-grid').innerHTML=`<div class="empty">${t}</div>`;$('no-grid2').innerHTML='';$('no-more').classList.add('hide');$('no-pan').innerHTML='';$('no-pan').classList.remove('open');$('no-back').classList.add('hide');$('no-src').innerHTML=''};
+  if(!D){noLoad();msg(S.numErr?'등번호 자료를 불러오지 못했어요. 새로고침해 주세요.':'불러오는 중…');return}
   if(!Q||!Q.players){msg(S.loaded?'선수단 현황을 모으는 중이에요. 곧 채워져요.':'불러오는 중…');return}
   const B=noBuild(),q=noQuery();
   if(S.noSel!=null&&!B.nums[S.noSel])S.noSel=null;
