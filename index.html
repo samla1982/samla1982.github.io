@@ -288,6 +288,7 @@ td.res{white-space:normal;text-align:left;color:var(--mute);font-size:13px;min-w
 .player{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px;scroll-margin-top:80px}
 .pv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pv-top h3{margin:0}.tabs.pv{margin:0}
 .spl-sec h4{margin:20px 0 8px;font-size:15px}.spl-sec h4:first-child{margin-top:14px}table.spl tr.sum td{font-weight:800}table.spl tr:not(.sum)+tr.sum td{border-top:2px solid var(--line)}.spl-note{margin:12px 0 0;font-size:13px;color:var(--mute)}
+.car-sec{margin-top:26px;padding-top:4px;border-top:1px solid var(--line)}.car-sec h4{margin:16px 0 8px;font-size:15px}.res .no{color:var(--mute)}
 tr.sel td{background:var(--soft);font-weight:800}
 .fix1{border-collapse:separate;border-spacing:0}
 .fix1 tr>:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}
@@ -669,7 +670,7 @@ const msDay=d=>{const [y,m,dd]=String(d).split('-');return `${y}.${m}.${dd}`};
 function msOuts(v){const m=String(v==null?'':v).replace(/,/g,'').match(/^(\d+)(?:\s+([12])\/3)?$/);return m?(+m[1])*3+(+m[2]||0):0}
 function msRowB(r){const bb=(+r.BB||0)+(+r.IBB||0),hbp=+r.HBP||0;return {g:1,hit:+r.H||0,d2:+r['2B']||0,d3:+r['3B']||0,hr:+r.HR||0,rbi:+r.RBI||0,runs:+r.R||0,sb:+r.SB||0,bb,hbp,fb:bb+hbp,tb:+r.TB||0,ab:+r.AB||0}}
 function msRowP(r){const bb=(+r.BB||0)+(+r.IBB||0),hbp=+r.HBP||0;return {g:1,w:+(r.dec==='W'),s:+(r.dec==='S'),h:+(r.dec==='H'),so:+r.SO||0,ip:+r.OUTS||0,bb,hbp,fb:bb+hbp}}
-function loadMs(){if(S.msLoading)return;S.msLoading=true;fetch('data/milestones.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json()}).then(j=>{if(!j||!Array.isArray(j.ch))throw new Error('bad');S.ms=j;S.msLoading=false;if(view()==='milestones')renderMilestones()}).catch(()=>{S.msLoading=false;S.msErr=true;if(view()==='milestones')renderMilestones()})}
+function loadMs(){if(S.msLoading)return;S.msLoading=true;fetch('data/milestones.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json()}).then(j=>{if(!j||!Array.isArray(j.ch))throw new Error('bad');S.ms=j;S.msLoading=false;if(view()==='milestones')renderMilestones();else if(view()==='records')renderRecords()}).catch(()=>{S.msLoading=false;S.msErr=true;if(view()==='milestones')renderMilestones();else if(view()==='records')renderRecords()})}
 function msSquad(){const Q=S.meta.squad;if(!Q||!Q.players)return null;const al=(S.ms&&S.ms.alias)||{},am=(S.ms&&S.ms.aliasMil)||{},o=squadNow(Q),set=new Set(),mil=new Set();SQ_POS.forEach(k=>o.PL[k].forEach(x=>{const r=k==='투수'?'투수':'타자';set.add(r+'|'+(al[r+'|'+x.name]||x.name))}));o.mil.forEach(x=>{const r=x.pos==='투수'?'투수':'타자',k=r+'|'+(am[r+'|'+x.name]||al[r+'|'+x.name]||x.name);set.add(k);mil.add(k)});set.mil=mil;return set}
 const msR=role=>role==='hitter'?'타자':role==='pitcher'?'투수':'팀';
 // 통산 기준값(2026 시즌 끝): 엑셀 '기록 도전' 시작값
@@ -1062,7 +1063,7 @@ function scopeGames(){const all=sg();if(S.scope==='post')return all.filter(g=>!i
 function aggregate(){
   const B={},P={};
   scopeGames().forEach(g=>{
-    (g.bat?.ss||[]).forEach(b=>{if(!b.PA&&!b.R)return;const x=B[b.name]=B[b.name]||{name:b.name,G:0,PA:0,AB:0,H:0,'2B':0,'3B':0,HR:0,RBI:0,R:0,BB:0,IBB:0,HBP:0,SO:0,SB:0,CS:0,SF:0,TB:0,GDP:0,log:[]};x.G++;['PA','AB','H','2B','3B','HR','RBI','R','BB','IBB','HBP','SO','SB','CS','SF','TB','GDP'].forEach(k=>x[k]+=b[k]||0);x.log.push({g,b})});
+    (g.bat?.ss||[]).forEach(b=>{if(!b.PA&&!b.R&&b.pos==='투')return;const x=B[b.name]=B[b.name]||{name:b.name,G:0,PA:0,AB:0,H:0,'2B':0,'3B':0,HR:0,RBI:0,R:0,BB:0,IBB:0,HBP:0,SO:0,SB:0,CS:0,SF:0,TB:0,GDP:0,log:[]};x.G++;['PA','AB','H','2B','3B','HR','RBI','R','BB','IBB','HBP','SO','SB','CS','SF','TB','GDP'].forEach(k=>x[k]+=b[k]||0);x.log.push({g,b})});
     (g.pit?.ss||[]).forEach(p=>{const x=P[p.name]=P[p.name]||{name:p.name,G:0,GS:0,W:0,L:0,S:0,HD:0,OUTS:0,H:0,HR:0,BB:0,IBB:0,HBP:0,SO:0,R:0,ER:0,NP:0,log:[]};x.G++;if(p.role==='선발')x.GS++;if(p.dec==='W')x.W++;if(p.dec==='L')x.L++;if(p.dec==='S')x.S++;if(p.dec==='H')x.HD++;['OUTS','H','HR','BB','IBB','HBP','SO','R','ER','NP'].forEach(k=>x[k]+=p[k]||0);x.log.push({g,p})});
   });
   Object.values(B).forEach(x=>{x.AVG=x.H/x.AB;x.OBP=(x.H+x.BB+x.IBB+x.HBP)/(x.AB+x.BB+x.IBB+x.HBP+x.SF);x.SLG=x.TB/x.AB;x.OPS=x.OBP+x.SLG});
@@ -1084,7 +1085,7 @@ function renderRecords(){
   $('rec-t').innerHTML=`<thead><tr>${cols.map(([k,l,c])=>`<th class="${c||''}"${k===key?' aria-sort="'+(asc?'ascending':'descending')+'"':''}><button data-k="${k}">${l}</button></th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr class="go${x.name===S.player?' sel':''}" data-p="${esc(x.name)}">${cols.map(([k,l,c])=>`<td class="${c||''}">${esc(k==='BB'&&bat?x.BB+x.IBB:k==='BB'?x.BB+x.IBB:fmt(k,x[k]))}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}">경기가 쌓이면 보여요.</td></tr>`}</tbody>`;
   const p=S.player&&(bat?B:P).find(x=>x.name===S.player);
   const pv=S.pv==='split'?'split':'log';
-  $('player').innerHTML=p?`<div class="player"><div class="pv-top"><h3>${esc(p.name)}</h3><div class="tabs pv" role="tablist" aria-label="기록 보기"><button type="button" role="tab" data-pv="log" aria-selected="${pv==='log'}">경기별 기록</button><button type="button" role="tab" data-pv="split" aria-selected="${pv==='split'}">상황별 기록</button></div></div>${pv==='split'?splitHtml(p,bat):`<div class="scroll"><table class="fix1"><thead><tr><th>날짜</th><th>상대</th>${bat?'<th>타수</th><th>안타</th><th>타점</th><th>홈런</th><th class="l">타석 결과</th>':'<th>결과</th><th>이닝</th><th>피안타</th><th>삼진</th><th>자책</th>'}</tr></thead><tbody>${p.log.map(({g,b,p:q})=>`<tr class="go" data-g="${esc(g.id.toLowerCase())}"><td>${esc(g.date.slice(5).replace('-','/'))}</td><td>${esc(tn(g.opp))} (${g.home?'홈':'원정'})</td>${bat?`<td>${b.AB}</td><td>${b.H}</td><td>${b.RBI}</td><td>${b.HR}</td><td class="res">${esc((b.res||[]).join(' · '))}</td>`:`<td>${q.dec?esc({W:'승',L:'패',S:'세',H:'홀'}[q.dec]):''}</td><td>${ipStr(q.OUTS)}</td><td>${q.H}</td><td>${q.SO}</td><td>${q.ER}</td>`}</tr>`).join('')}</tbody></table></div>`}</div>`:'';
+  $('player').innerHTML=p?`<div class="player"><div class="pv-top"><h3>${esc(p.name)}</h3><div class="tabs pv" role="tablist" aria-label="기록 보기"><button type="button" role="tab" data-pv="log" aria-selected="${pv==='log'}">경기별 기록</button><button type="button" role="tab" data-pv="split" aria-selected="${pv==='split'}">상황별 기록</button></div></div>${pv==='split'?splitHtml(p,bat):`<div class="scroll"><table class="fix1"><thead><tr><th>날짜</th><th>상대</th>${bat?'<th>타수</th><th>안타</th><th>타점</th><th>홈런</th><th class="l">타석 결과</th>':'<th>결과</th><th>이닝</th><th>피안타</th><th>삼진</th><th>자책</th>'}</tr></thead><tbody>${p.log.map(({g,b,p:q})=>`<tr class="go" data-g="${esc(g.id.toLowerCase())}"><td>${esc(g.date.slice(5).replace('-','/'))}</td><td>${esc(tn(g.opp))} (${g.home?'홈':'원정'})</td>${bat?`<td>${b.AB}</td><td>${b.H}</td><td>${b.RBI}</td><td>${b.HR}</td><td class="res">${(b.res||[]).length?esc(b.res.join(' · ')):'<span class="no">타석 없음</span>'}</td>`:`<td>${q.dec?esc({W:'승',L:'패',S:'세',H:'홀'}[q.dec]):''}</td><td>${ipStr(q.OUTS)}</td><td>${q.H}</td><td>${q.SO}</td><td>${q.ER}</td>`}</tr>`).join('')}</tbody></table></div>`}${careerHtml(p,bat)}</div>`:'';
 }
 
 // 상황별 기록: 사이트에 있는 삼성 경기 기록으로 계산한다 (KBO 상황별 기록과 같은 셈법)
@@ -1125,6 +1126,30 @@ function splitHtml(p,bat){
   const cols=bat?SPL_B:SPL_P,secs=splitSecs(p,bat).filter(([,r])=>r.length);
   if(!secs.length)return '<div class="empty">상황별로 나눌 기록이 아직 없어요.</div>';
   return `<div class="spl-sec">${secs.map(([t,rows,n])=>{const cs=rows.some(r=>r.noG)?cols.filter(([k])=>k!=='G'&&k!=='RBI'):cols;return `<h4>${esc(t)}</h4><div class="scroll"><table class="fix1 spl"><thead><tr><th class="l">구분</th>${cs.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr${x.sum?' class="sum"':''}><td class="l">${esc(x.lab)}</td>${cs.map(([k])=>`<td>${splitCell(k,x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${n?`<p class="spl-note">${esc(n)}</p>`:''}`}).join('')}<p class="spl-note">삼성 경기 기록으로 계산했어요. 주자 상황·볼카운트·좌우 투수별 기록은 경기 기록에 없어서 보여 드릴 수 없어요.</p></div>`;
+}
+// 통산 기록(2027 시즌 선수 화면 맨 아래): 2026년까지 KBO 정규시즌 통산(달성 기록 자료의 '기록 도전' 시작값) + 2027 정규시즌 경기 기록
+// 경기 수는 KBO 처럼 박스스코어에 이름이 있는 경기를 모두 센다(대수비·대주자 포함, 타석 없이 타순에 든 투수는 뺀다).
+const CAR_IT={타자:{경기:'G',타수:'AB',안타:'H','2루타':'2B','3루타':'3B',홈런:'HR',타점:'RBI',득점:'R',도루:'SB',볼넷:'BB',사구:'HBP',루타:'TB'},투수:{경기:'G',승리:'W',세이브:'S',홀드:'HD',탈삼진:'SO',이닝:'OUTS'}};
+const CAR_B=[['AVG','타율'],['G','경기'],['AB','타수'],['H','안타'],['2B','2루타'],['3B','3루타'],['HR','홈런'],['RBI','타점'],['R','득점'],['SB','도루'],['BB','볼넷'],['HBP','사구'],['TB','루타'],['SLG','장타율']];
+const CAR_P=[['G','경기'],['W','승'],['S','세'],['HD','홀'],['OUTS','이닝'],['SO','탈삼진']];
+function carBase(){if(S.carB&&S.carBs===S.ms)return S.carB;const M=new Map();((S.ms&&S.ms.ch)||[]).forEach(([name,role,it,start])=>{const k=(CAR_IT[role]||{})[it];if(!k||start==null||!Number.isFinite(+start))return;const key=role+'|'+name;if(!M.has(key))M.set(key,{});M.get(key)[k]=+start});S.carB=M;S.carBs=S.ms;return M}
+function carSeason(name,bat,y){const x=bat?{G:0,AB:0,H:0,'2B':0,'3B':0,HR:0,RBI:0,R:0,SB:0,BB:0,HBP:0,TB:0}:{G:0,W:0,S:0,HD:0,OUTS:0,SO:0};
+  S.games.filter(g=>g.season===y&&isReg(g)).forEach(g=>(((bat?g.bat:g.pit)||{}).ss||[]).forEach(r=>{if(!r||r.name!==name||(bat&&!r.PA&&!r.R&&r.pos==='투'))return;x.G++;
+    if(bat){['AB','H','2B','3B','HR','RBI','R','SB','HBP','TB'].forEach(k=>x[k]+=+r[k]||0);x.BB+=(+r.BB||0)+(+r.IBB||0)}else{if(r.dec==='W')x.W++;if(r.dec==='S')x.S++;if(r.dec==='H')x.HD++;x.OUTS+=+r.OUTS||0;x.SO+=+r.SO||0}}));
+  return x}
+function carCell(k,x){const v=x[k];if(k==='AVG'||k==='SLG')return f3(v);if(!Number.isFinite(v))return '–';return k==='OUTS'?msIP(v):Number(v).toLocaleString('ko-KR')}
+function careerHtml(p,bat){
+  if(S.season!==2027)return '';
+  const head='<div class="car-sec"><h4>통산 기록</h4>';
+  if(!S.ms){if(!S.msErr&&!S.msLoading)loadMs();return head+`<div class="empty">${S.msErr?'통산 기록을 불러오지 못했어요.':'통산 기록을 불러오고 있어요.'}</div></div>`}
+  const role=bat?'타자':'투수',al=S.ms.alias||{},base=carBase().get(role+'|'+(al[role+'|'+p.name]||p.name)),cur=carSeason(p.name,bat,2027),cols=bat?CAR_B:CAR_P,keys=cols.map(([k])=>k).filter(k=>k!=='AVG'&&k!=='SLG'),rows=[];
+  if(base)rows.push({lab:'2026년까지',...base});
+  if(cur.G)rows.push({lab:'2027',...cur});
+  if(base&&cur.G){const t={lab:'통산',sum:1};keys.forEach(k=>{t[k]=Number.isFinite(base[k])?base[k]+(cur[k]||0):NaN});rows.push(t)}
+  if(!rows.length)return '';
+  rows.forEach(x=>{if(bat){x.AVG=x.H/x.AB;x.SLG=x.TB/x.AB}});
+  const note=base?`KBO 정규시즌 통산이에요. 2027 시즌 기록은 경기가 끝날 때마다 더해져요.${bat?'':' 통산 자료에 패전과 자책점이 없어서 평균자책점은 빠져 있어요.'}`:'2026년까지 통산 자료가 없는 선수라 2027 시즌 기록만 보여요.';
+  return head+`<div class="scroll"><table class="fix1 spl"><thead><tr><th class="l">구분</th>${cols.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr${x.sum?' class="sum"':''}><td class="l">${esc(x.lab)}</td>${cols.map(([k])=>`<td>${carCell(k,x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="spl-note">${esc(note)}</p></div>`;
 }
 
 function rosterDocs(){return S.roster.filter(r=>+String(r.date).slice(0,4)===S.season&&((r.in||[]).length||(r.out||[]).length)).sort((a,b)=>a.date<b.date?1:-1)}
