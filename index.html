@@ -186,6 +186,7 @@ button.pc{font:inherit;color:inherit;background:var(--bg);text-align:left;width:
 .moves{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0 4px}.moves h3{margin:0 0 6px;font-size:15px}.moves ul{margin:0;padding-left:18px}.moves li{margin:2px 0;font-size:14px}
 .nhome{margin:0 0 26px}.nhome h2,.dnews h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.more{font-size:14px;font-weight:700;color:var(--blue2);text-decoration:none;margin-left:auto}
 .nrow{display:flex;align-items:baseline;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.nrow:last-child{border-bottom:0}
+@media(min-width:601px){.nrow{display:grid;grid-template-columns:70px 62px minmax(0,1fr) auto}.nrow .ntag{justify-self:start}}
 .nrow small{flex:none;color:var(--mute);font-weight:700;min-width:5.2em}.nrow b{font-weight:700;flex:1}.nrow .src{flex:none;color:var(--mute);font-size:13px}
 .ntag{flex:none;display:inline-block;font-size:12px;font-weight:800;color:var(--blue2);background:var(--soft);border-radius:6px;padding:1px 7px}
 .noff{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--blue);border-radius:6px;padding:1px 7px}
@@ -210,7 +211,7 @@ button.pc{font:inherit;color:inherit;background:var(--bg);text-align:left;width:
   <div class="recent nhome"><h2>최근 소식 <a class="more" href="#news">전체 보기 →</a></h2><div id="n-home"></div></div>
   <div class="home-grid">
     <div class="cal" aria-label="경기 달력">
-      <div class="cal-h"><button id="prev" aria-label="이전 달">‹</button><strong id="cal-t"></strong><button id="next" aria-label="다음 달">›</button></div>
+      <div class="cal-h"><button id="prev" aria-label="이전 달">‹</button><strong><span id="cal-t"></span><button type="button" class="today-b" id="ctoday">오늘</button></strong><button id="next" aria-label="다음 달">›</button></div>
       <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
       <div class="days" id="days"></div>
     </div>
@@ -374,17 +375,16 @@ tr.sel td{background:var(--soft);font-weight:800}
 .noctl input{flex:0 1 320px;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 14px;font:inherit;font-size:15px}
 .noctl span{color:var(--mute);font-size:13px;font-weight:700}
 .noret{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.noch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border:1px solid light-dark(#e0b34a,#8a6a1f);border-radius:12px;background:light-dark(#fff8e6,#231c0c);color:light-dark(#6b4e0e,#f0cf7a);font:inherit;font-weight:800;cursor:pointer}
-.noch span{font-size:11px;font-weight:800;border:1px solid currentColor;border-radius:999px;padding:1px 8px}
+.noch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border:0;border-radius:12px;-webkit-tap-highlight-color:transparent;background:light-dark(#e8f1fd,#14284a);color:light-dark(#0b56b3,#8db8f5);font:inherit;font-weight:800;cursor:pointer}
+.noch span{font-size:11px;font-weight:700}
 .noch b{font-family:Pretendard,sans-serif;font-size:17px}
-.noch[aria-pressed=true]{box-shadow:0 0 0 2px light-dark(#e0b34a,#c9a040)}
 .nolay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
 .nogrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .not{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;min-width:0;padding:6px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 .not .n{font-family:Pretendard,sans-serif;font-weight:800;font-size:22px;line-height:1}
 .not .m{font-size:12px;color:var(--mute);font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .not.emp{background:var(--soft);border-color:transparent}.not.emp .n,.not.emp .m{color:light-dark(#a3afc0,#4f5d75)}
-.not.ret{background:light-dark(#fff8e6,#231c0c);border-color:light-dark(#e0b34a,#8a6a1f)}.not.ret .n,.not.ret .m{color:light-dark(#6b4e0e,#f0cf7a)}.not.ret .m{font-weight:800}
+.not.ret{background:light-dark(#e8f1fd,#14284a);border-color:light-dark(#0b56b3,#4d8fe6)}.not.ret .n,.not.ret .m{color:light-dark(#0b56b3,#8db8f5)}.not.ret .m{font-weight:800}
 .not:hover{border-color:var(--blue2)}
 .not[aria-pressed=true]{background:light-dark(#0b2a5b,#0b56b3);border-color:light-dark(#0b2a5b,#0b56b3)}.not[aria-pressed=true] .n,.not[aria-pressed=true] .m{color:#fff}
 .not.hit{border-color:var(--blue2);box-shadow:0 0 0 1px var(--blue2)}.not.dim{opacity:.3}
@@ -398,9 +398,9 @@ tr.sel td{background:var(--soft);font-weight:800}
 .noph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
 .nopn{font-size:44px;font-weight:800;color:var(--blue2);line-height:1}
 .nobd{font-size:12px;font-weight:800;color:var(--blue2);background:light-dark(#e8f0fb,#14233b);border-radius:999px;padding:4px 10px;white-space:nowrap}
-.nobd.ret{color:light-dark(#6b4e0e,#f0cf7a);background:light-dark(#fff3d1,#2b220d)}.nobd.emp{color:var(--mute);background:var(--soft)}
+.nobd.emp{color:var(--mute);background:var(--soft)}
 .nonow{margin:0 0 2px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.nonow b{font-size:18px}.nonow small{color:var(--mute);font-weight:700;font-size:13px}
-.nonow.ret b{color:light-dark(#6b4e0e,#f0cf7a)}.nonow.emp{color:var(--mute)}
+.nonow.ret b{color:var(--blue2)}.nonow.emp{color:var(--mute)}
 .noh{margin:16px 0 2px;font-size:14px;color:var(--mute)}.noh small{font-weight:700}
 .nonone{color:var(--mute);margin:14px 0 0}
 .notl{list-style:none;margin:0;padding:0}
@@ -409,7 +409,7 @@ tr.sel td{background:var(--soft);font-weight:800}
 .notl li::before{content:"";position:absolute;left:3px;top:15px;width:7px;height:7px;border-radius:50%;background:light-dark(#c7d1df,#33425c)}
 .notl li.now::before{background:var(--blue2);box-shadow:0 0 0 3px light-dark(#dbe7f8,#15294a)}
 .notl li.now .nm{font-weight:800;color:var(--blue2)}
-.notl li.hon::before{background:#d4a72c}.notl li.hon .nm{font-weight:800}
+.notl li.hon::before{background:var(--blue2)}.notl li.hon .nm{font-weight:800}
 .notl li.q .nm{text-decoration:underline;text-decoration-color:var(--blue2);text-decoration-thickness:2px;text-underline-offset:4px}
 .notl .nm{font-weight:700;min-width:0}
 .notl .nm small{font-size:11px;font-weight:700;color:var(--mute);margin-left:2px;border:1px solid var(--line);border-radius:999px;padding:0 6px;white-space:nowrap}
@@ -424,7 +424,7 @@ tr.sel td{background:var(--soft);font-weight:800}
  .noback{display:block;position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.35)}
  body.noopen{overflow:hidden}
 }
-@media(max-width:560px){.nogrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.not{min-height:54px}.not .n{font-size:20px}.noret{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.noch{justify-content:center;gap:6px;padding:6px 8px}.noch span{font-size:10px;padding:1px 6px}.noch b{font-size:16px}}
+@media(max-width:560px){.nogrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.not{min-height:54px}.not .n{font-size:20px}.noret{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.noch{justify-content:center;gap:6px;padding:6px 8px}.noch span{font-size:11px}.noch b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.nopan,.nopan.open{transition:none}}
 </style>
 <section class="view hide" id="v-records">
@@ -594,13 +594,13 @@ function renderCal(){
 function infoRows(g){
   const dec=g.decisions||{},nm=x=>x&&x.name?`${esc(x.name)} (${esc(tn(x.team,yr(g)))})`:'–';
   const hr=(g.hr||[]).map(x=>`${esc(x.name)}(${esc(tn(x.team,yr(g)))}) ${x.inning}회${x.runs?` ${x.runs}점`:''}`).join(', ')||'없음';
-  if(g.lite===3)return `<dl class="info"><dt>구장</dt><dd>${esc(pn(g.park))} · ${g.home?'홈':'원정'}</dd>${g.attendance?`<dt>관중</dt><dd>${Number(g.attendance).toLocaleString('ko-KR')}명</dd>`:''}</dl>`;
+  if(g.lite===3)return `<dl class="info"><dt>구장</dt><dd>${esc(pn(g.park))} · ${g.home?'홈':'원정'}</dd>${(g.hr||[]).length?`<dt>홈런</dt><dd>${hr}</dd>`:''}${g.attendance?`<dt>관중</dt><dd>${Number(g.attendance).toLocaleString('ko-KR')}명</dd>`:''}</dl>`;
   return `<dl class="info"><dt>구장</dt><dd>${esc(pn(g.park))} · ${g.home?'홈':'원정'}</dd>
   <dt>선발</dt><dd>삼성 ${esc(g.starters?.ss)} · ${esc(tn(g.opp,yr(g)))} ${esc(g.starters?.opp)}</dd>
   ${g.lite===1?'':`<dt>승리</dt><dd>${nm(dec.W)}</dd><dt>패전</dt><dd>${nm(dec.L)}</dd>`}
   ${dec.S&&dec.S.name?`<dt>세이브</dt><dd>${nm(dec.S)}</dd>`:''}${(dec.H||[]).length?`<dt>홀드</dt><dd>${dec.H.map(nm).join(', ')}</dd>`:''}
   ${g.lite?(g.off&&/안타|루타|홈런/.test(g.off.r)?`<dt>끝내기</dt><dd>${esc(g.off.n)} ${esc(g.off.r==='1루타'?'안타':g.off.r)}</dd>`:''):`<dt>결승타</dt><dd>${esc(g.winningHit||'–')}</dd>`}<dt>홈런</dt><dd>${hr}</dd>
-  <dt>관중 · 시간</dt><dd>${g.attendance?Number(g.attendance).toLocaleString('ko-KR')+'명':'–'} · ${esc(g.duration||'–')}</dd></dl>`;
+  ${g.duration||isReg(g)?`<dt>관중 · 시간</dt><dd>${g.attendance?Number(g.attendance).toLocaleString('ko-KR')+'명':'–'} · ${esc(g.duration||'–')}</dd>`:g.attendance?`<dt>관중</dt><dd>${Number(g.attendance).toLocaleString('ko-KR')}명</dd>`:''}</dl>`;
 }
 function scoreRow(g){
   const away=g.line.away,home=g.line.home;
@@ -746,7 +746,7 @@ function msOuts(v){const m=String(v==null?'':v).replace(/,/g,'').match(/^(\d+)(?
 function msRowB(r){const bb=(+r.BB||0)+(+r.IBB||0),hbp=+r.HBP||0;return {g:1,hit:+r.H||0,d2:+r['2B']||0,d3:+r['3B']||0,hr:+r.HR||0,rbi:+r.RBI||0,runs:+r.R||0,sb:+r.SB||0,bb,hbp,fb:bb+hbp,tb:+r.TB||0,ab:+r.AB||0}}
 function msRowP(r){const bb=(+r.BB||0)+(+r.IBB||0),hbp=+r.HBP||0;return {g:1,w:+(r.dec==='W'),s:+(r.dec==='S'),h:+(r.dec==='H'),so:+r.SO||0,ip:+r.OUTS||0,bb,hbp,fb:bb+hbp}}
 function loadMs(){if(S.msLoading)return;S.msLoading=true;fetch('data/milestones.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json()}).then(j=>{if(!j||!Array.isArray(j.ch))throw new Error('bad');S.ms=j;S.msLoading=false;if(view()==='milestones')renderMilestones();else render();goLate()}).catch(()=>{S.msLoading=false;S.msErr=true;if(view()==='milestones')renderMilestones();else render();goLate()})}
-function goLate(){const q=S.goWait;S.goWait='';if(q&&$('q').value.trim()===q&&!goPlayer(q))doSearch(q,true)}
+function goLate(){const q=S.goWait,w=S.noWait;S.goWait='';S.noWait=null;if(w&&location.hash==='#numbers'){goPlayer(w);return}if(q&&$('q').value.trim()===q&&!goPlayer(q))doSearch(q,true)}
 function msSquad(){const Q=S.meta.squad;if(!Q||!Q.players)return null;const al=(S.ms&&S.ms.alias)||{},am=(S.ms&&S.ms.aliasMil)||{},o=squadNow(Q),set=new Set(),mil=new Set();SQ_POS.forEach(k=>o.PL[k].forEach(x=>{const r=k==='투수'?'투수':'타자';set.add(r+'|'+(al[r+'|'+x.name]||x.name))}));o.mil.forEach(x=>{const r=x.pos==='투수'?'투수':'타자',k=r+'|'+(am[r+'|'+x.name]||al[r+'|'+x.name]||x.name);set.add(k);mil.add(k)});set.mil=mil;return set}
 const msR=role=>role==='hitter'?'타자':role==='pitcher'?'투수':'팀';
 const MS_CK={타자:{G:'g',H:'hit','2B':'d2','3B':'d3',HR:'hr',RBI:'rbi',R:'runs',TB:'tb',SB:'sb',BB:'bb',HBP:'hbp'},투수:{G:'g',W:'w',S:'s',HD:'h',SO:'so',OUTS:'ip'}};
@@ -1029,6 +1029,7 @@ function noPanel(B){
     +(n.rows.length?`<h4 class="noh">역대 주인 <small>${people}명 · 최근 순</small></h4><ol class="notl">${[...n.rows].reverse().map(li).join('')}</ol>`:'<p class="nonone">이 번호를 쓴 기록이 없어요.</p>');
 }
 function renderNumbers(){
+  if(!S.ms&&!S.msErr&&!S.msLoading)loadMs();
   const D=S.numD,Q=S.meta.squad,msg=t=>{$('no-sub').textContent='';$('no-ret').innerHTML='';$('no-cnt').textContent='';$('no-grid').innerHTML=`<div class="empty">${t}</div>`;$('no-grid2').innerHTML='';$('no-more').classList.add('hide');$('no-pan').innerHTML='';$('no-pan').classList.remove('open');$('no-back').classList.add('hide');$('no-src').innerHTML=''};
   if(!D){noLoad();msg(S.numErr?'등번호 자료를 불러오지 못했어요. 새로고침해 주세요.':'불러오는 중…');return}
   if(!Q||!Q.players){msg(S.loaded?'선수단 현황을 모으는 중이에요. 곧 채워져요.':'불러오는 중…');return}
@@ -1046,7 +1047,7 @@ function renderNumbers(){
   $('no-more').classList.toggle('hide',!extra.length);
   if(q&&hit2)$('no-more').open=true;
   $('no-cnt').textContent=q?(hits?`${hits}개 번호`:'맞는 번호가 없어요'):'';
-  $('no-ret').innerHTML=Object.keys(D.retired).sort((a,b)=>+a-+b).map(no=>`<button type="button" class="noch" data-no="${esc(no)}" aria-pressed="${S.noSel===no}"><span>영구결번</span><b class="num">#${esc(no)}</b>${esc(D.retired[no])}</button>`).join('');
+  $('no-ret').innerHTML=Object.keys(D.retired).sort((a,b)=>+a-+b).map(no=>`<button type="button" class="noch" data-ret="${esc(D.retired[no])}"><span>영구결번</span><b class="num">#${esc(no)}</b>${esc(D.retired[no])}</button>`).join('');
   const used=Object.values(B.nums).filter(n=>n.hs.length).length;
   $('no-sub').textContent=`${B.season} 선수단 기준 · 지금 쓰는 번호 ${used}개 · 영구결번 ${Object.keys(D.retired).length}개`;
   const url=/^https:\/\/www\.samsunglions\.com\//.test(Q.url||'')?Q.url:'https://www.samsunglions.com/roster/roster_index.asp';
@@ -1056,13 +1057,15 @@ function renderNumbers(){
   $('no-back').classList.toggle('hide',!open);document.body.classList.toggle('noopen',open);
 }
 $('pl-no').addEventListener('click',e=>{
+  const w=e.target.closest('[data-ret]'); // 영구결번 단추는 바로 선수 창을 연다
+  if(w){if(!S.ms&&!S.msErr){S.noWait=w.dataset.ret;loadMs();return}goPlayer(w.dataset.ret);return}
   const t=e.target.closest('[data-no]');
   if(t){S.noSel=t.dataset.no;renderNumbers();return}
   if(e.target.closest('.nox')||e.target.id==='no-back'){S.noSel=null;renderNumbers()}
 });
 $('no-q').addEventListener('input',e=>{S.noQ=e.target.value;renderNumbers()});
 $('no-q').addEventListener('keydown',e=>{if(e.key!=='Enter'||!S.nb)return;e.preventDefault();const q=noQuery();if(!q)return;const l=Object.values(S.nb.nums).filter(n=>(n.hs.length||n.rows.length||n.ret)&&noMatch(n,q));if(l.length===1){S.noSel=l[0].no;renderNumbers()}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&S.noSel!=null&&location.hash==='#numbers'){S.noSel=null;renderNumbers()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&S.noSel!=null&&location.hash==='#numbers'){S.noSel=null;renderNumbers()}});
 $('pt-sq').addEventListener('click',()=>{if(location.hash!=='#players')location.hash='players'});
 $('pt-no').addEventListener('click',()=>{if(location.hash!=='#numbers')location.hash='numbers'});
 function renderPlayers(){
@@ -1173,7 +1176,8 @@ function renderGames(){
 
 function pName(n,t,ss,sc){return ss?`<a href="#records" data-pl="${esc(n)}" data-pt="${t}" data-ps="${ss}" data-sc="${sc||'reg'}">${esc(n)}</a>`:esc(n)}
 function batTable(rows,title,ss,sc){
-  return `<h3>${esc(title)} 타자</h3><div class="scroll"><table class="fix1"><thead><tr><th class="l">타순 · 선수</th><th>위치</th><th>타수</th><th>안타</th><th>타점</th><th>득점</th><th>홈런</th><th>볼넷</th><th>삼진</th><th>도루</th><th class="l">타석 결과</th></tr></thead><tbody>${rows.map(b=>`<tr><td class="l"><span class="ord">${b.code<10?b.order:''}</span>${pName(b.name,'bat',ss,sc)}</td><td>${esc(b.pos)}</td><td>${b.AB}</td><td>${b.H}</td><td>${b.RBI}</td><td>${b.R??'–'}</td><td>${b.HR}</td><td>${b.BB+b.IBB}</td><td>${b.SO}</td><td>${b.SB??'–'}</td><td class="res">${esc((b.res||[]).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`;
+  const on=new Set(),od=b=>{if(!b.order||on.has(b.order))return '';on.add(b.order);return b.order}; // 타순은 그 자리의 첫 선수에게만 적는다
+  return `<h3>${esc(title)} 타자</h3><div class="scroll"><table class="fix1"><thead><tr><th class="l">타순 · 선수</th><th>위치</th><th>타수</th><th>안타</th><th>타점</th><th>득점</th><th>홈런</th><th>볼넷</th><th>삼진</th><th>도루</th><th class="l">타석 결과</th></tr></thead><tbody>${rows.map(b=>`<tr><td class="l"><span class="ord">${od(b)}</span>${pName(b.name,'bat',ss,sc)}</td><td>${esc(b.pos)}</td><td>${b.AB}</td><td>${b.H}</td><td>${b.RBI}</td><td>${b.R??'–'}</td><td>${b.HR}</td><td>${b.BB+b.IBB}</td><td>${b.SO}</td><td>${b.SB??'–'}</td><td class="res">${esc((b.res||[]).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function pitTable(rows,title,ss,sc){
   return `<h3>${esc(title)} 투수</h3><div class="scroll"><table class="fix1"><thead><tr><th class="l">선수</th><th>등판</th><th>결과</th><th>이닝</th><th>타자</th><th>투구수</th><th>피안타</th><th>피홈런</th><th>4사구</th><th>삼진</th><th>실점</th><th>자책</th></tr></thead><tbody>${rows.map(p=>`<tr><td class="l">${pName(p.name,'pit',ss,sc)}</td><td>${esc(p.role)}</td><td>${p.dec?esc({W:'승',L:'패',S:'세',H:'홀'}[p.dec]):''}</td><td>${ipStr(p.OUTS)}</td><td>${p.TBF}</td><td>${p.NP??'–'}</td><td>${p.H}</td><td>${p.HR}</td><td>${p.BB+p.IBB+p.HBP}</td><td>${p.SO}</td><td>${p.R??'–'}</td><td>${p.ER??'–'}</td></tr>`).join('')}</tbody></table></div>`;
@@ -1245,7 +1249,7 @@ const PITC=[['name','선수','l'],['G','경기'],['OUTS','이닝'],['W','승'],[
 function fmt(k,v){if(['AVG','OBP','SLG','OPS','WPCT'].includes(k))return f3(v);if(['ERA','WHIP'].includes(k))return f2(v);if(k==='OUTS')return ipStr(v);if(k==='BB')return v;return v}
 function renderRecords(){
   const {B,P}=aggregate(),bat=S.tab==='bat',cols=bat?BATC:PITC,lite=scopeGames().some(g=>g.lite===1),UNK=lite?(bat?['R','SB']:['W','L','S','HD','WPCT','R','ER','ERA']):bat&&scopeGames().some(g=>g.lite===2)?['SB']:[],key=UNK.includes(S.sort[S.tab])?(bat?'AVG':'WHIP'):S.sort[S.tab];
-  const hasReg=sgReg().length,hasPost=sg().some(g=>!isReg(g)&&g.lite!==3);if(S.scope==='post'&&!hasPost)S.scope=null;if(!S.scope)S.scope=hasReg||!hasPost?'reg':'post';
+  const hasReg=sgReg().length,hasPost=sg().some(g=>!isReg(g))&&!sg().some(g=>!isReg(g)&&g.lite===3);if(S.scope==='post'&&!hasPost)S.scope=null;if(!S.scope)S.scope=hasReg||!hasPost?'reg':'post';
   $('rec-scope').innerHTML=`<option value="reg"${S.scope==='reg'?' selected':''}>정규시즌</option>${hasPost?`<option value="post"${S.scope==='post'?' selected':''}>포스트시즌</option>`:''}`;
   const teamG=scopeGames().length,qual=$('qual').checked;
   let rows=(bat?B:P).filter(x=>!qual||(bat?x.PA>=3.1*teamG:x.OUTS>=3*teamG));
@@ -1467,6 +1471,8 @@ addEventListener('hashchange',e=>{const was=(String(e.oldURL||'').split('#')[1]|
 $('season').addEventListener('change',e=>{S.auto=false;S.scope=null;S.mt='';S.gm=undefined;S.nm=null;S.nq='';S.season=+e.target.value;S.month=null;S.date=null;S.player=null;$('q').value='';if(view()==='home')render();else location.hash='home'});
 $('prev').addEventListener('click',()=>{S.auto=false;if(S.month>-1){S.month--;render()}});
 $('next').addEventListener('click',()=>{S.auto=false;if(S.month<12){S.month++;render()}});
+$('ctoday').addEventListener('click',()=>{const op=((S.meta['schedule-2027']||{}).games||[]).reduce((a,x)=>x.date&&x.date<a?x.date:a,'2027-03-20'),t=today(),d=t<op?op:t,y=+d.slice(0,4);
+  if(!seasons().includes(y))return;if(y!==S.season){S.scope=null;S.mt='';S.gm=undefined;S.nm=null;S.player=null}goDate(d);render()});
 $('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||!b.dataset.d)return;e.stopPropagation();S.auto=false;S.date=b.dataset.d;renderCal();renderDay()});
 $('results').addEventListener('click',e=>{const b=e.target.closest('button[data-who]');if(b)goPlayer(b.dataset.who,b.dataset.wpos)});
 $('search').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(goPlayer(q))return;doSearch(q,true)});
@@ -1484,7 +1490,7 @@ $('car-pop').addEventListener('click',e=>{if(e.target.closest('a.lg,a.acr')){S.l
   const la=e.target.closest('[data-lgall]');if(la){S.lgAll=S.lgAll?'':la.dataset.lgall;renderCarPop();if(!S.lgAll)$('car-pop-b').querySelector('[data-lgall]').scrollIntoView({block:'nearest'});return}
   if(e.target.closest('#car-pop-rec')){const c=S.carPop;S.auto=false;S.season=c.rec.y;S.scope=c.rec.sc;S.tab=c.rec.tab;S.player=c.name;S.pv='log';S.scrollPlayer=true;$('qual').checked=false;S.carPop=null;renderCarPop();location.hash='records';return}
   if(e.target.id==='car-pop'||e.target.closest('#car-pop-x')){S.carPop=null;renderCarPop()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.carPop){S.carPop=null;renderCarPop()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.carPop){e.preventDefault();S.carPop=null;renderCarPop()}});
 $('pl-tab').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;S.pg=b.dataset.g;renderPlayers()});
 $('ndays').addEventListener('click',e=>{const b=e.target.closest('[data-nd]');if(!b)return;e.stopPropagation();S.nd=b.dataset.nd;renderNewsCal()});
 $('nprev').addEventListener('click',()=>{if(S.nm>-1){S.nm--;renderNewsCal()}});
