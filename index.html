@@ -1302,7 +1302,7 @@ function carBase(){if(S.carB&&S.carBs===S.ms)return S.carB;const M=new Map();((S
   Object.entries((S.ms&&S.ms.carx)||{}).forEach(([key,e])=>{if(M.has(key)||!e||!e.v)return;const o=e.kbo?{}:{x:1,from:e.from,first:e.first||e.from};Object.entries(e.v).forEach(([k,v])=>{o[k]=v==null?NaN:+v});M.set(key,o)});
   Object.entries((S.ms&&S.ms.pler)||{}).forEach(([key,e])=>{const o=M.get(key);if(o&&e){o.L=+e.L;o.ER=+e.ER}});
   const yc=(S.ms&&S.ms.yrsCols)||{};
-  Object.entries((S.ms&&S.ms.yrs)||{}).forEach(([key,rows])=>{const cols=yc[key.split('|')[0]];if(!cols||!Array.isArray(rows)||!rows.length)return;const o={yr:1};cols.forEach(k=>{o[k]=0});rows.forEach(r=>cols.forEach((k,i)=>{o[k]+=+r[2+i]||0}));M.set(key,o)});
+  Object.entries((S.ms&&S.ms.yrs)||{}).forEach(([key,rows])=>{const cols=yc[key.split('|')[0]];if(!cols||!Array.isArray(rows)||!rows.length)return;const o={yr:1};cols.forEach(k=>{o[k]=0});rows.forEach(r=>cols.forEach((k,i)=>{o[k]+=r[2+i]===null?NaN:+r[2+i]||0}));M.set(key,o)});
   S.carB=M;S.carBs=S.ms;return M}
 function paSeq(batRows,pitRows){const slots={};
   for(const r of (batRows||[]).filter(Boolean))for(const s of r.res||[]){const m=/^(\d+)회\s*(.*)$/.exec(s),o=+r.order||0;if(!m||o<1||o>9)return null;(slots[o]=slots[o]||[]).push([+m[1],m[2],r.name])}
@@ -1362,7 +1362,7 @@ function careerHtml(p,bat,any){
   if(base){const t={lab:part?`${base.from}~ 합계`:'통산',sum:1};keys.forEach(k=>{t[k]=Number.isFinite(base[k])?base[k]+(cur[k]||0):NaN});rows.push(t)}
   if(!p.noCur&&(base||cur.G))rows.push({lab:'2027',...cur});
   const yc=(S.ms.yrsCols||{})[role]||[];
-  (p.ret?p.ret.yrs:(S.ms.yrs||{})[kn]||[]).slice().sort((a,b)=>b[0]-a[0]).forEach(r=>{const x={lab:String(r[0]),tm:r[1]&&r[1]!=='삼성'?r[1]:''};yc.forEach((k,i)=>{x[k]=p.ret&&r[2+i]==null?NaN:+r[2+i]||0});rows.push(x)});
+  (p.ret?p.ret.yrs:(S.ms.yrs||{})[kn]||[]).slice().sort((a,b)=>b[0]-a[0]).forEach(r=>{const x={lab:String(r[0]),tm:r[1]&&r[1]!=='삼성'?r[1]:''};yc.forEach((k,i)=>{x[k]=r[2+i]==null?NaN:+r[2+i]||0});rows.push(x)});
   if(p.ret){const t={lab:'통산',sum:1};keys.forEach(k=>{t[k]=rows.reduce((s,x)=>s+x[k],0)});rows.unshift(t)}
   if(!rows.length)return '';
   rows.forEach(x=>{if(bat){x.AVG=x.H/x.AB;x.SLG=x.TB/x.AB;const d=x.AB+x.BB+x.HBP+x.SF;x.OBP=d>0?(x.H+x.BB+x.HBP)/d:NaN;x.OPS=Number.isFinite(x.OBP)&&Number.isFinite(x.SLG)?x.OBP+x.SLG:NaN}else{x.ERA=x.OUTS>0&&Number.isFinite(x.ER)?x.ER*27/x.OUTS:NaN;x.WPCT=x.W+x.L>0?x.W/(x.W+x.L):NaN}});
