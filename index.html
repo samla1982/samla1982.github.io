@@ -1053,7 +1053,8 @@ function renderNumbers(){
   const url=/^https:\/\/www\.samsunglions\.com\//.test(Q.url||'')?Q.url:'https://www.samsunglions.com/roster/roster_index.asp';
   $('no-src').innerHTML=`지금 주인: <a href="${esc(url)}" target="_blank" rel="noopener">삼성 라이온즈 홈페이지</a> 선수단${B.asOfQ?` (${esc(noDot(B.asOfQ))} 기준)`:''}${B.mv?' · 소식에 나온 선수단 변동 반영':''}<br>역대 주인: <a href="${esc(D.url)}" target="_blank" rel="noopener">나무위키 ‘삼성 라이온즈/등번호’</a> (${esc(noDot(D.asOf))} 기준)`;
   const open=S.noSel!=null;
-  $('no-pan').innerHTML=noPanel(B);$('no-pan').classList.toggle('open',open);
+  const was=$('no-pan').classList.contains('open');$('no-pan').innerHTML=noPanel(B);$('no-pan').classList.toggle('open',open);
+  if(open&&!was&&matchMedia('(max-width:899px)').matches)phOpen('no');else if(!open)phShut('no');
   $('no-back').classList.toggle('hide',!open);document.body.classList.toggle('noopen',open);
 }
 $('pl-no').addEventListener('click',e=>{
@@ -1066,8 +1067,8 @@ $('pl-no').addEventListener('click',e=>{
 $('no-q').addEventListener('input',e=>{S.noQ=e.target.value;renderNumbers()});
 $('no-q').addEventListener('keydown',e=>{if(e.key!=='Enter'||!S.nb)return;e.preventDefault();const q=noQuery();if(!q)return;const l=Object.values(S.nb.nums).filter(n=>(n.hs.length||n.rows.length||n.ret)&&noMatch(n,q));if(l.length===1){S.noSel=l[0].no;renderNumbers()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&S.noSel!=null&&location.hash==='#numbers'){S.noSel=null;renderNumbers()}});
-$('pt-sq').addEventListener('click',()=>{if(location.hash!=='#players')location.hash='players'});
-$('pt-no').addEventListener('click',()=>{if(location.hash!=='#numbers')location.hash='numbers'});
+$('pt-sq').addEventListener('click',()=>{if(location.hash!=='#players')go('players')});
+$('pt-no').addEventListener('click',()=>{if(location.hash!=='#numbers')go('numbers')});
 function renderPlayers(){
   const nt=location.hash==='#numbers';
   $('pt-sq').setAttribute('aria-selected',String(!nt));$('pt-no').setAttribute('aria-selected',String(nt));
@@ -1408,14 +1409,36 @@ function firstHtml(role,n,rt){if(!S.ms)return '';
     if(g)F.set(k,{y:g.season,d:g.date,id:g.id,tm:'',opp:g.opp})});
   const L=FIRSTS[role].filter(([k])=>F.has(k));if(!L.length)return '';
   return `<div class="lg-sec"><h4>첫 기록</h4><div class="ac-list">${L.map(([k,l])=>{const o=F.get(k),i=[o.tm,o.opp?(tn(o.opp,o.y)||o.opp)+'전':''].filter(Boolean).join(' · '),h=`<small>${o.d?esc(o.d.replace(/-/g,'.')):o.y+'년'}</small><b>${l}${i?`<i>${esc(i)}</i>`:''}</b>`;return o.id&&o.id>='2026'?`<a class="acr" href="#g-${esc(o.id.toLowerCase())}">${h}</a>`:`<div class="acr">${h}</div>`}).join('')}</div></div>`}
-function renderCarPop(){const c=S.carPop,box=$('car-pop');if(!box)return;if(!c){box.classList.add('hide');S.lgAll=S.carAll='';return}
+const EM=(()=>{try{return window.top!==window}catch(e){return true}})();
+let ST=[],stNext=null,stSkip=false;
+const stH=()=>(location.hash||'#home').slice(1),stTop=()=>ST[ST.length-1]||'',stLv=h=>h==='home'?0:h==='pop:no'?2:h==='pop:car'?3:h.startsWith('g-')?4:1;
+const stFire=old=>dispatchEvent(new HashChangeEvent('hashchange',{oldURL:old,newURL:location.href}));
+function stSet(kind,h,url){history[kind+'State']({i:kind==='push'?ST.length:ST.length-1,pop:h.startsWith('pop:')?h.slice(4):''},'',url);if(kind==='push')ST.push(h);else ST[ST.length-1]=h}
+function phOpen(k){if(!EM||stTop()==='pop:'+k)return;try{stSet('push','pop:'+k)}catch(e){}}
+function phShut(k){if(EM&&stTop()==='pop:'+k)history.back()}
+function go(h){
+  if(!EM){location.hash=h;return}
+  if(stH()===h&&!stTop().startsWith('pop:'))return;
+  let j=ST.length-1;while(j>=0&&stLv(ST[j])>=stLv(h))j--;
+  const n=ST.length-1,old=location.href;
+  try{if(n>j+1){stNext=h;history.go(j+1-n);return}stSet(n===j?'push':'replace',h,'#'+h)}catch(e){location.hash=h;return}
+  setTimeout(()=>stFire(old),0)}
+if(EM){ST=[stH()];try{if(stLv(ST[0])){const h=ST[0];stSet('replace','home','#home');stSet('push',h,'#'+h)}else history.replaceState({i:0,pop:''},'')}catch(e){}
+  addEventListener('hashchange',e=>{if(stSkip&&e.isTrusted){stSkip=false;e.stopImmediatePropagation()}});
+  addEventListener('popstate',e=>{const st=e.state||{},i=st.i||0,gone=ST.slice(i+1),was=[...ST].reverse().find(x=>!x.startsWith('pop:'))||'home',old=location.href.split('#')[0]+'#'+was;
+    ST.length=Math.min(ST.length,i+1);while(ST.length<i+1)ST.push('home');ST[i]=st.pop?'pop:'+st.pop:stH();
+    if(gone.includes('pop:car')&&S.carPop){S.carPop=null;renderCarPop()}
+    if(gone.includes('pop:no')&&S.noSel!=null){S.noSel=null;if(location.hash==='#numbers')renderNumbers()}
+    if(stNext){const h=stNext;stNext=null;if(ST[i]===h)return;stSkip=stH()!==was;stSet('replace',h,'#'+h);stFire(old)}});
+  addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const h=a.getAttribute('href').slice(1);if(!h)return;e.preventDefault();go(h)})}
+function renderCarPop(){const c=S.carPop,box=$('car-pop');if(!box)return;if(!c){box.classList.add('hide');S.lgAll=S.carAll='';phShut('car');return}
   const bat=c.pos!=='투수',p={name:c.name},rt=c.ret?retOf(c.name):null;if(rt){p.ret=rt;p.noCur=1}
   if(c.mil){p.noCur=1;if(S.ms){const role=bat?'타자':'투수',a=(S.ms.alias||{})[role+'|'+c.name];if(a){const alts=[...carBase().keys()].filter(k=>k.startsWith(role+'|'+c.name+'(')&&k!==role+'|'+a);p.key=alts.length===1?alts[0].split('|')[1]:c.name+'#'}}}
   const h=careerHtml(p,bat,true);
   $('car-pop-t').innerHTML=`${esc(c.name)}<small>${esc(c.pos)}${c.no?' '+esc(c.no)+'번':''}${rt?rt.rn?' · 영구결번':' · 은퇴':''}</small>`;
   const rl=bat?'타자':'투수',kn=p.key||(((S.ms||{}).alias||{})[rl+'|'+c.name])||c.name;
   $('car-pop-b').innerHTML=(h||`<div class="empty">통산 성적 자료에 없는 선수예요.${c.mil?'':' 2027 정규시즌 1군 경기에 나오면 그 기록부터 보여요.'}</div>`)+awardHtml(rl,kn,c.awAll,rt)+(c.mil?'':legendHtml(c.name,bat))+firstHtml(rl,kn,rt)+achHtml(rl,kn,c.all,rt)+(c.rec?`<p class="pop-rec"><button type="button" class="btn ghost" id="car-pop-rec">${c.rec.y} 시즌 경기별 기록 →</button></p>`:'');
-  const op=box.classList.contains('hide');box.classList.remove('hide');if(op)$('car-pop-b').scrollTop=0}
+  const op=box.classList.contains('hide');box.classList.remove('hide');if(op){$('car-pop-b').scrollTop=0;phOpen('car')}}
 function rosterDocs(){return S.roster.filter(r=>+String(r.date).slice(0,4)===S.season&&((r.in||[]).length||(r.out||[]).length)).sort((a,b)=>a.date<b.date?1:-1)}
 function renderRoster(){
   const docs=rosterDocs(),q=$('ro-q').value.trim(),fm=$('ro-m').value;
@@ -1467,8 +1490,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button[dat
   try{await navigator.clipboard.writeText(t);ok=true}catch(x){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(y){}a.remove()}
   b.textContent=ok?'복사됐어요':'복사가 안 됐어요';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='복사하기'},1800)});
 addEventListener('hashchange',e=>{const was=(String(e.oldURL||'').split('#')[1]||'home');if(view()==='game'&&!was.startsWith('g-'))S.from=['home','games','standings','records','roster','players'].includes(was)?was:'home';render();
+  if(EM&&stTop()==='pop:car'&&!S.carPop)history.back();
   if(view()==='games'&&S.focusGame){const r=$('games-t').querySelector(`tr[data-g="${S.focusGame}"]`);S.focusGame=null;if(r){r.scrollIntoView({block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600);return}}if(S.scrollPlayer&&view()==='records'){S.scrollPlayer=false;$('player').scrollIntoView({block:'start'})}else{S.scrollPlayer=false;scrollTo({top:0})}});
-$('season').addEventListener('change',e=>{S.auto=false;S.scope=null;S.mt='';S.gm=undefined;S.nm=null;S.nq='';S.season=+e.target.value;S.month=null;S.date=null;S.player=null;$('q').value='';if(view()==='home')render();else location.hash='home'});
+$('season').addEventListener('change',e=>{S.auto=false;S.scope=null;S.mt='';S.gm=undefined;S.nm=null;S.nq='';S.season=+e.target.value;S.month=null;S.date=null;S.player=null;$('q').value='';if(view()==='home')render();else go('home')});
 $('prev').addEventListener('click',()=>{S.auto=false;if(S.month>-1){S.month--;render()}});
 $('next').addEventListener('click',()=>{S.auto=false;if(S.month<12){S.month++;render()}});
 $('ctoday').addEventListener('click',()=>{const op=((S.meta['schedule-2027']||{}).games||[]).reduce((a,x)=>x.date&&x.date<a?x.date:a,'2027-03-20'),t=today(),d=t<op?op:t,y=+d.slice(0,4);
@@ -1488,7 +1512,7 @@ $('car-pop').addEventListener('click',e=>{if(e.target.closest('a.lg,a.acr')){S.l
   if(e.target.closest('#car-pop-aw')){S.carPop.awAll=!S.carPop.awAll;renderCarPop();if(!S.carPop.awAll)$('car-pop-aw').scrollIntoView({block:'nearest'});return}
   const ca=e.target.closest('[data-carall]');if(ca){S.carAll=S.carAll?'':ca.dataset.carall;renderCarPop();if(!S.carAll)$('car-pop-b').querySelector('[data-carall]').scrollIntoView({block:'nearest'});return}
   const la=e.target.closest('[data-lgall]');if(la){S.lgAll=S.lgAll?'':la.dataset.lgall;renderCarPop();if(!S.lgAll)$('car-pop-b').querySelector('[data-lgall]').scrollIntoView({block:'nearest'});return}
-  if(e.target.closest('#car-pop-rec')){const c=S.carPop;S.auto=false;S.season=c.rec.y;S.scope=c.rec.sc;S.tab=c.rec.tab;S.player=c.name;S.pv='log';S.scrollPlayer=true;$('qual').checked=false;S.carPop=null;renderCarPop();location.hash='records';return}
+  if(e.target.closest('#car-pop-rec')){const c=S.carPop;S.auto=false;S.season=c.rec.y;S.scope=c.rec.sc;S.tab=c.rec.tab;S.player=c.name;S.pv='log';S.scrollPlayer=true;$('qual').checked=false;S.carPop=null;if(EM){$('car-pop').classList.add('hide');S.lgAll=S.carAll=''}else renderCarPop();go('records');return}
   if(e.target.id==='car-pop'||e.target.closest('#car-pop-x')){S.carPop=null;renderCarPop()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.carPop){e.preventDefault();S.carPop=null;renderCarPop()}});
 $('pl-tab').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;S.pg=b.dataset.g;renderPlayers()});
@@ -1503,10 +1527,10 @@ $('nq').addEventListener('input',e=>{if(!e.target.value.trim()){S.nq='';renderNe
 $('n-tag').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;S.ntag=b.dataset.t;renderNews()});
 $('f-m').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const v=b.dataset.m;S.gm=v===''?'':v.startsWith('p:')?v:+v;renderGames()});
 document.addEventListener('click',e=>{if(e.target.closest('a.back[data-main]'))S.lgBack=null;const bk=e.target.closest('a.back[data-bd]');if(bk){const dt=bk.dataset.bd;if(bk.getAttribute('href')==='#games'){S.auto=false;S.season=+dt.slice(0,4);const bg=S.games.find(x=>x.id.toLowerCase()===bk.dataset.bid);S.gm=bg&&!isReg(bg)?'p:'+(bg.kind||'PS'):+dt.slice(5,7);S.focusGame=bk.dataset.bid||null}else if(bk.getAttribute('href')==='#home'&&dt)goDate(dt)}
-  const r=e.target.closest('tr.go[data-g]');if(r){location.hash='g-'+r.dataset.g;return}
+  const r=e.target.closest('tr.go[data-g]');if(r){go('g-'+r.dataset.g);return}
   if(e.target.closest('#to-sample')){S.auto=false;S.season=2026;S.month=null;S.date=null;render();return}
-  const pl=e.target.closest('a[data-pl]');if(pl){e.preventDefault();S.auto=false;if(pl.dataset.ps)S.season=+pl.dataset.ps;S.scope=pl.dataset.sc||'reg';S.tab=pl.dataset.pt;S.player=pl.dataset.pl;S.scrollPlayer=true;$('qual').checked=false;if(view()==='records'){render();$('player').scrollIntoView({block:'start'});S.scrollPlayer=false}else location.hash='records';return}
-  const sd=e.target.closest('[data-d]');if(sd&&!sd.closest('#days')){goDate(sd.dataset.d);$('q').value='';if(view()==='home')render();else location.hash='home';if(sd.closest('#upcoming'))$('days').scrollIntoView({block:'nearest'});return}const p=e.target.closest('tr.go[data-p]');if(p){S.player=p.dataset.p;renderRecords();$('player').scrollIntoView({block:'nearest'})}});
+  const pl=e.target.closest('a[data-pl]');if(pl){e.preventDefault();S.auto=false;if(pl.dataset.ps)S.season=+pl.dataset.ps;S.scope=pl.dataset.sc||'reg';S.tab=pl.dataset.pt;S.player=pl.dataset.pl;S.scrollPlayer=true;$('qual').checked=false;if(view()==='records'){render();$('player').scrollIntoView({block:'start'});S.scrollPlayer=false}else go('records');return}
+  const sd=e.target.closest('[data-d]');if(sd&&!sd.closest('#days')){goDate(sd.dataset.d);$('q').value='';if(view()==='home')render();else go('home');if(sd.closest('#upcoming'))$('days').scrollIntoView({block:'nearest'});return}const p=e.target.closest('tr.go[data-p]');if(p){S.player=p.dataset.p;renderRecords();$('player').scrollIntoView({block:'nearest'})}});
 $('player').addEventListener('click',e=>{const b=e.target.closest('button[data-pv]');if(!b)return;e.stopPropagation();S.pv=b.dataset.pv;renderRecords()});
 $('rec-t').addEventListener('click',e=>{const b=e.target.closest('th button');if(!b)return;e.stopPropagation();S.sort[S.tab]=b.dataset.k;renderRecords()});
 $('t-bat').addEventListener('click',()=>{S.tab='bat';S.player=null;renderRecords()});
