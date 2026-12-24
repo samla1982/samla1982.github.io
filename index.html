@@ -645,10 +645,11 @@ function newsItem(n){const sr=srcs(n),u=sr[0]?.url||n.href||'';
   return `<article class="nitem"><div class="nmeta"><span class="ntag">${esc(ntg(n))}</span>${n.official?'<span class="noff">구단 발표</span>':''}<span>${esc(n.date?sdate(n.date):'')}</span></div>
   <h3>${u?`<a href="${esc(u)}" rel="noopener">${esc(n.title)}</a>`:esc(n.title)}</h3>${n.summary?`<p>${esc(n.summary)}</p>`:''}
   ${sr.length?`<div class="nsrc">출처 ${sr.map(x=>`<a href="${esc(x.url)}" rel="noopener">${esc(x.name||'기사')}</a>`).join(' · ')}</div>`:n.msa?'<div class="nsrc">경기 기록으로 계산한 달성 기록 · <a href="#milestones">달성 기록 보기</a></div>':''}</article>`}
-function dayNews(ds){const l=newsOn(ds);return l.length?`<div class="dnews"><h3>이날 소식</h3>${l.map(n=>newsItem(n)).join('')}</div>`:''}
+function dayNews(ds){const l=newsOn(ds),li=calNews().filter(n=>n.date===ds&&isIv(n)),box=(t,a)=>a.length?`<div class="dnews"><h3>${t}</h3>${a.map(nTitle).join('')}</div>`:'';return box('이날 소식',l.filter(n=>!isIv(n)))+box('이날 인터뷰',li)}
 function renderNewsHome(){const l=seasonNews().filter(n=>!isNotice(n)).slice(0,3);
   $('n-home').innerHTML=l.length?l.map(n=>{const u=srcs(n)[0]?.url,h=u||n.href||'#news';return `<a class="nrow" href="${esc(h)}"${u?' rel="noopener"':''}><small>${esc(n.date?sdate(n.date):'')}</small><span class="ntag">${esc(ntg(n))}</span><b>${esc(n.title)}</b><span class="src">${esc(srcs(n)[0]?.name||(n.msa?'달성 기록':''))}</span></a>`}).join(''):`<div class="empty sm">${S.loaded?'새 소식이 들어오면 여기에 모여요.':'불러오는 중…'}</div>`}
 const nIdx=ds=>{const y=+ds.slice(0,4),m=+ds.slice(5,7);return y===S.season?m:y===S.season-1&&m>=11?m-12:null};
+function nTitle(n){const u=srcs(n)[0]?.url||n.href||'';return u?`<a class="nivt" href="${esc(u)}"${/^https?:/.test(u)?' rel="noopener"':''}>${esc(n.title)}</a>`:`<div class="nivt">${esc(n.title)}</div>`}
 function renderNewsCal(){
   const al=calNews(),sn=al.filter(n=>!isIv(n)),by={},iv={};sn.forEach(n=>(by[n.date]=by[n.date]||[]).push(n));al.filter(isIv).forEach(n=>(iv[n.date]=iv[n.date]||[]).push(n));const t=today();
   if(S.nm==null||S.nSeason!==S.season){S.nSeason=S.season;const ti=nIdx(t),last=sn.find(n=>!n.up);
@@ -661,8 +662,8 @@ function renderNewsCal(){
   $('ndays').innerHTML=h;
   const l=S.nd?by[S.nd]||[]:[],li=S.nd?iv[S.nd]||[]:[];
   $('nday-t').textContent=S.nd?md(S.nd)+(HOLI[S.nd]?' · '+HOLI[S.nd]:'')+' 소식':'소식';
-  $('nday-list').innerHTML=!S.nd?`<div class="empty sm">달력에서 날짜를 골라 주세요.</div>`:l.length?l.map(n=>newsItem(n)).join(''):`<div class="empty sm">이날은 소식이 없어요.</div>`;
-  if(li.length)$('nday-list').innerHTML+=`<h2 style="margin-top:24px">${md(S.nd)} 인터뷰</h2>${li.map(n=>{const u=srcs(n)[0]?.url;return u?`<a class="nivt" href="${esc(u)}" rel="noopener">${esc(n.title)}</a>`:`<div class="nivt">${esc(n.title)}</div>`}).join('')}`;
+  $('nday-list').innerHTML=!S.nd?`<div class="empty sm">달력에서 날짜를 골라 주세요.</div>`:l.length?l.map(nTitle).join(''):`<div class="empty sm">이날은 소식이 없어요.</div>`;
+  if(li.length)$('nday-list').innerHTML+=`<h2 style="margin-top:24px">${md(S.nd)} 인터뷰</h2>${li.map(nTitle).join('')}`;
 }
 function renderNews(){
   renderNewsCal();
@@ -1414,25 +1415,34 @@ function firstHtml(role,n,rt){if(!S.ms)return '';
   const L=FIRSTS[role].filter(([k])=>F.has(k));if(!L.length)return '';
   return `<div class="lg-sec"><h4>첫 기록</h4><div class="ac-list">${L.map(([k,l])=>{const o=F.get(k),i=[o.tm,o.opp?(tn(o.opp,o.y)||o.opp)+'전':''].filter(Boolean).join(' · '),h=`<small>${o.d?esc(o.d.replace(/-/g,'.')):o.y+'년'}</small><b>${l}${i?`<i>${esc(i)}</i>`:''}</b>`;return o.id&&o.id>='2026'?`<a class="acr" href="#g-${esc(o.id.toLowerCase())}">${h}</a>`:`<div class="acr">${h}</div>`}).join('')}</div></div>`}
 const EM=(()=>{try{return window.top!==window}catch(e){return true}})();
-let ST=[],stNext=null,stSkip=false;
+let ST=[],stNext=null,stSkip=false,stT=0;
+let stLen=history.length,stFloor=0;
+const stSync=()=>{if(history.length!==stLen||history.length>=50)stFloor=ST.length-1;stLen=history.length};
 const stH=()=>(location.hash||'#home').slice(1),stTop=()=>ST[ST.length-1]||'',stLv=h=>h==='home'?0:h==='pop:no'?2:h==='pop:car'?3:h.startsWith('g-')?4:1;
 const stFire=old=>dispatchEvent(new HashChangeEvent('hashchange',{oldURL:old,newURL:location.href}));
-function stSet(kind,h,url){history[kind+'State']({i:kind==='push'?ST.length:ST.length-1,pop:h.startsWith('pop:')?h.slice(4):''},'',url);if(kind==='push')ST.push(h);else ST[ST.length-1]=h}
-function phOpen(k){if(!EM||stTop()==='pop:'+k)return;try{stSet('push','pop:'+k)}catch(e){}}
-function phShut(k){if(EM&&stTop()==='pop:'+k)history.back()}
+function stSet(kind,h,url){history[kind+'State']({i:kind==='push'?ST.length:ST.length-1,pop:h.startsWith('pop:')?h.slice(4):''},'',url);if(kind==='push')ST.push(h);else ST[ST.length-1]=h;stLen=history.length}
+function phOpen(k){if(!EM||stTop()==='pop:'+k)return;stSync();try{stSet('push','pop:'+k)}catch(e){}}
+function phShut(k){if(!EM||stTop()!=='pop:'+k)return;stSync();
+  const drop=()=>{if(stTop()==='pop:'+k)try{ST[ST.length-1]=stH();history.replaceState({i:ST.length-1,pop:''},'')}catch(e){}};
+  if(stFloor>=ST.length-1){drop();return}
+  history.back();setTimeout(()=>{if(k==='car'?!S.carPop:S.noSel==null)drop()},500)}
+function stClose(gone){if(gone.includes('pop:car')&&S.carPop){S.carPop=null;renderCarPop()}
+  if(gone.includes('pop:no')&&S.noSel!=null){S.noSel=null;if(location.hash==='#numbers')renderNumbers()}}
 function go(h){
   if(!EM){location.hash=h;return}
   if(stH()===h&&!stTop().startsWith('pop:'))return;
+  stSync();
   let j=ST.length-1;while(j>=0&&stLv(ST[j])>=stLv(h))j--;
-  const n=ST.length-1,old=location.href;
-  try{if(n>j+1){stNext=h;history.go(j+1-n);return}stSet(n===j?'push':'replace',h,'#'+h)}catch(e){location.hash=h;return}
+  const n=ST.length-1,t=Math.max(j+1,stFloor),old=location.href;
+  const put=kind=>{const top=ST[n];stSet(kind,h,'#'+h);if(kind==='replace')stClose([top])};
+  clearTimeout(stT);
+  try{if(n>t){stNext=h;history.go(t-n);stT=setTimeout(()=>{if(stNext!==h)return;stNext=null;try{const g=ST.slice(t);stFloor=ST.length-1;stSet('replace',h,'#'+h);stClose(g);stFire(old)}catch(e){location.hash=h}},500);return}put(n<t?'push':'replace')}catch(e){location.hash=h;return}
   setTimeout(()=>stFire(old),0)}
 if(EM){ST=[stH()];try{if(stLv(ST[0])){const h=ST[0];stSet('replace','home','#home');stSet('push',h,'#'+h)}else history.replaceState({i:0,pop:''},'')}catch(e){}
   addEventListener('hashchange',e=>{if(stSkip&&e.isTrusted){stSkip=false;e.stopImmediatePropagation()}});
   addEventListener('popstate',e=>{const st=e.state||{},i=st.i||0,gone=ST.slice(i+1),was=[...ST].reverse().find(x=>!x.startsWith('pop:'))||'home',old=location.href.split('#')[0]+'#'+was;
-    ST.length=Math.min(ST.length,i+1);while(ST.length<i+1)ST.push('home');ST[i]=st.pop?'pop:'+st.pop:stH();
-    if(gone.includes('pop:car')&&S.carPop){S.carPop=null;renderCarPop()}
-    if(gone.includes('pop:no')&&S.noSel!=null){S.noSel=null;if(location.hash==='#numbers')renderNumbers()}
+    stFloor=Math.min(stFloor,i);stLen=history.length;ST.length=Math.min(ST.length,i+1);while(ST.length<i+1)ST.push('home');ST[i]=st.pop?'pop:'+st.pop:stH();
+    stClose(gone);
     if(stNext){const h=stNext;stNext=null;if(ST[i]===h)return;stSkip=stH()!==was;stSet('replace',h,'#'+h);stFire(old)}});
   addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const h=a.getAttribute('href').slice(1);if(!h)return;e.preventDefault();go(h)})}
 function renderCarPop(){const c=S.carPop,box=$('car-pop');if(!box)return;if(!c){box.classList.add('hide');S.lgAll=S.carAll='';phShut('car');return}
@@ -1502,7 +1512,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button[dat
   try{await navigator.clipboard.writeText(t);ok=true}catch(x){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(y){}a.remove()}
   b.textContent=ok?'복사됐어요':'복사가 안 됐어요';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='복사하기'},1800)});
 addEventListener('hashchange',e=>{const was=(String(e.oldURL||'').split('#')[1]||'home');if(view()==='game'&&!was.startsWith('g-'))S.from=['home','games','standings','records','roster','players'].includes(was)?was:'home';render();
-  if(EM&&stTop()==='pop:car'&&!S.carPop)history.back();
+  if(!S.carPop)phShut('car');
   if(view()==='games'&&S.focusGame){const r=$('games-t').querySelector(`tr[data-g="${S.focusGame}"]`);S.focusGame=null;if(r){r.scrollIntoView({block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600);return}}if(S.scrollPlayer&&view()==='records'){S.scrollPlayer=false;$('player').scrollIntoView({block:'start'})}else{S.scrollPlayer=false;scrollTo({top:0})}});
 $('season').addEventListener('change',e=>{S.auto=false;S.scope=null;S.mt='';S.gm=undefined;S.nm=null;S.nq='';S.season=+e.target.value;S.month=null;S.date=null;S.player=null;$('q').value='';if(view()==='home')render();else go('home')});
 $('prev').addEventListener('click',()=>{S.auto=false;if(S.month>-1){S.month--;render()}});
