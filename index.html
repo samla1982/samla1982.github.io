@@ -5,25 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>푸른노트</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="푸른노트"><meta property="og:type" content="website"><meta property="og:url" content="https://samla1982.github.io/"><meta property="og:title" content="푸른노트"><meta property="og:description" content="삼성 라이온즈 팬 기록 사이트"><meta property="og:image" content="https://samla1982.github.io/icon-512.png">
 <meta name="claude:search" content="삼성 라이온즈 2027 시즌의 경기 기록과 1군 등록·말소 현황을 한곳에 모은 개인 팬 기록 사이트. 달력에서 날짜를 누르면 그날 경기의 스코어, 선발, 승패 투수, 홈런, 타자·투수 기록을 볼 수 있다. 경기 목록, 순위와 상대전적, 시즌 개인기록 표를 제공한다. 야구 기록 아카이브, BEARStat 같은 팀 기록 사이트.">
-<link rel="preload" href="fonts/Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Paperlogy-Medium.subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/BlueNoteTitle.subset.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* 글꼴: Pretendard 1.3.9 (c) 2021 Kil Hyung-jin, SIL Open Font License 1.1 — 전문은 fonts/LICENSE.txt. 보내 주신 파일의 웹용 원본을 그대로 쓴다.
-   subset 에 없는 드문 한글이 나올 때만 전체 글꼴(Pretendard Full)을 받는다 */
-@font-face{font-family:Pretendard;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/Pretendard-Regular.subset.woff2) format('woff2'),url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2) format('woff2')}
-@font-face{font-family:Pretendard;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/Pretendard-SemiBold.subset.woff2) format('woff2'),url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-SemiBold.woff2) format('woff2')}
-@font-face{font-family:Pretendard;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/Pretendard-Bold.subset.woff2) format('woff2'),url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Bold.woff2) format('woff2')}
-@font-face{font-family:Pretendard;font-weight:800;font-style:normal;font-display:swap;src:url(fonts/Pretendard-ExtraBold.subset.woff2) format('woff2'),url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-ExtraBold.woff2) format('woff2')}
-@font-face{font-family:Pretendard;font-weight:900;font-style:normal;font-display:swap;src:url(fonts/Pretendard-Black.subset.woff2) format('woff2'),url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Black.woff2) format('woff2')}
+/* 글꼴: 본문 Paperlogy (c) 2024 PT& , 제목·탭은 Gmarket Sans Bold (c) 2019 eBay Korea 를 웹용으로 줄여 이름을 바꾼 것, 화살표·별과 드문 한글은 Pretendard (c) 2021 Kil Hyung-jin.
+   셋 다 SIL Open Font License 1.1 — 전문은 fonts/LICENSE*.txt */
+@font-face{font-family:Paperlogy;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/Paperlogy-Medium.subset.woff2) format('woff2')}
+@font-face{font-family:Paperlogy;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/Paperlogy-SemiBold.subset.woff2) format('woff2')}
+@font-face{font-family:Paperlogy;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/Paperlogy-Bold.subset.woff2) format('woff2')}
+@font-face{font-family:Paperlogy;font-weight:800;font-style:normal;font-display:swap;src:url(fonts/Paperlogy-ExtraBold.subset.woff2) format('woff2')}
+@font-face{font-family:Paperlogy;font-weight:900;font-style:normal;font-display:swap;src:url(fonts/Paperlogy-Black.subset.woff2) format('woff2')}
+@font-face{font-family:'Blue Note Title';font-weight:400 900;font-style:normal;font-display:swap;src:url(fonts/BlueNoteTitle.subset.woff2) format('woff2');ascent-override:82.5%;descent-override:17.5%}
+@font-face{font-family:'Pretendard Sym';font-weight:45 920;font-style:normal;font-display:swap;src:url(fonts/PretendardSym.woff2) format('woff2');unicode-range:U+2026,U+2039-203A,U+2190-21FF,U+25A0-27BF}
 @font-face{font-family:'Pretendard Full';font-weight:45 920;font-style:normal;font-display:swap;src:url(fonts/PretendardVariable.woff2) format('woff2');unicode-range:U+AC00-D7A3,U+339D-339E}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0f1a2b,#e8eef8);--mute:light-dark(#5b6b82,#93a3bb);--line:light-dark(#e3e9f2,#1f2b40);--soft:light-dark(#f2f6fc,#121c2f);--blue:#0b56b3;--blue2:light-dark(#0b56b3,#4d8fe6);--red:light-dark(#d4213d,#ff5b73);--win:light-dark(#0b56b3,#5b9cf0);--lose:light-dark(#d4213d,#ff6b80)}
+:root{--fb:Paperlogy,"Pretendard Sym","Pretendard Full","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--ft:"Blue Note Title",var(--fb);color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0f1a2b,#e8eef8);--mute:light-dark(#5b6b82,#93a3bb);--line:light-dark(#e3e9f2,#1f2b40);--soft:light-dark(#f2f6fc,#121c2f);--blue:#0b56b3;--blue2:light-dark(#0b56b3,#4d8fe6);--red:light-dark(#d4213d,#ff5b73);--win:light-dark(#0b56b3,#5b9cf0);--lose:light-dark(#d4213d,#ff6b80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Pretendard Full","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
 h1,h2,h3{line-height:1.15;margin:0}h2{font-size:22px;font-weight:800}.view>h2{margin-bottom:16px}a{color:var(--blue2)}
-.num{font-family:Pretendard,sans-serif;font-variant-numeric:tabular-nums}
+.num{font-family:var(--fb);font-variant-numeric:tabular-nums}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 pre,.scroll{overflow-x:auto}.scroll{padding-bottom:12px}html{scroll-padding-top:72px}
 button,select,input{font:inherit;color:inherit}
+h1,h2,h3,.logo,nav a,.subnav a,.tabs button,.mtabs button{font-family:var(--ft)}.nitem h3,h2 .more,h3 .more{font-family:var(--fb)}
 :focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
 html.ptr :is(:focus,:focus-visible){outline:none!important}
 .hide{display:none!important}
@@ -41,6 +45,7 @@ nav{display:flex;gap:4px;flex-wrap:wrap;flex:1;align-self:stretch}
 nav a{position:relative;display:flex;align-items:center;padding:8px 12px;text-decoration:none;-webkit-tap-highlight-color:transparent;color:var(--mute);font-weight:700;font-size:15px;white-space:nowrap}
 .logo{white-space:nowrap}
 @media(max-width:720px){.top .wrap{gap:6px 12px;padding-top:8px;padding-bottom:4px}nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;margin:0 -8px;scrollbar-width:none}nav a{flex:none}.season{margin-left:auto}}@media(max-width:520px){nav{gap:3px}nav a{padding:8px 5px}}@media(max-width:720px){nav a{padding-top:9px;padding-bottom:5px}}
+@media(max-width:520px){nav a{letter-spacing:-.035em}.kf small{letter-spacing:-.05em;font-size:12.5px}}@media(max-width:375px){nav a{font-size:14px;letter-spacing:-.05em;padding-inline:4px}}
 nav a[aria-current=page]{color:var(--blue2)}nav a[aria-current=page]::after{content:'';position:absolute;left:12px;right:12px;bottom:calc(50% - 18px);height:3px;background:var(--blue2)}@media(max-width:720px){nav a[aria-current=page]::after{bottom:0}}@media(max-width:520px){nav a[aria-current=page]::after{left:4px;right:4px}}
 .season select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;min-height:40px;font-weight:700}
 </style>
@@ -55,7 +60,7 @@ nav a[aria-current=page]{color:var(--blue2)}nav a[aria-current=page]::after{cont
 <style>
 .hero{background:var(--blue);color:#fff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;padding-top:22px;padding-bottom:22px;align-items:end}
-.hero h1{font-family:Pretendard,sans-serif;font-size:clamp(60px,9vw,108px);font-weight:700;letter-spacing:-.01em;line-height:.9}
+.hero h1{font-size:clamp(51px,7.65vw,92px);font-weight:700;letter-spacing:-.01em;line-height:1.06}
 .hero p{margin:8px 0 0;color:#d6e4fb}.hero p:empty{display:none}
 .kfs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .kf{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
@@ -129,7 +134,7 @@ body:not([data-v=home]) .hero{display:none}
 .plg{margin:20px 0 12px;font-size:18px;display:flex;align-items:baseline;gap:8px}.plg small{color:var(--mute);font-weight:700;font-size:14px}
 .plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
 .pc{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:52px}
-.pc .no{flex:none;min-width:1.7em;text-align:center;font-family:Pretendard,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--blue2)}
+.pc .no{flex:none;min-width:1.7em;text-align:center;font-family:var(--fb);font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--blue2)}
 .pc .nm{font-weight:700;line-height:1.25}.pc .nm small{display:block;color:var(--mute);font-weight:600;font-size:12px}
 .ftctl{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:14px 0}.ftctl select{flex:0 1 auto;min-width:0;text-overflow:ellipsis}
 .ftctl select{height:38px;border:1px solid var(--line);border-radius:10px;background-color:var(--bg);color:var(--ink);padding:0 30px 0 12px;font:inherit;font-size:14px;font-weight:700;min-width:0;max-width:100%;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
@@ -379,11 +384,11 @@ tr.sel td{background:var(--soft);font-weight:800}
 .noret{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .noch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border:0;border-radius:12px;-webkit-tap-highlight-color:transparent;background:light-dark(#e8f1fd,#14284a);color:light-dark(#0b56b3,#8db8f5);font:inherit;font-weight:800;cursor:pointer}
 .noch span{font-size:11px;font-weight:700}
-.noch b{font-family:Pretendard,sans-serif;font-size:17px}
+.noch b{font-family:var(--fb);font-size:17px}
 .nolay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
 .nogrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .not{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;min-width:0;padding:6px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
-.not .n{font-family:Pretendard,sans-serif;font-weight:800;font-size:22px;line-height:1}
+.not .n{font-family:var(--fb);font-weight:800;font-size:22px;line-height:1}
 .not .m{font-size:12px;color:var(--mute);font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .not.emp{background:var(--soft);border-color:transparent}.not.emp .n,.not.emp .m{color:light-dark(#a3afc0,#4f5d75)}
 .not.ret{background:light-dark(#e8f1fd,#14284a);border-color:light-dark(#0b56b3,#4d8fe6)}.not.ret .n,.not.ret .m{color:light-dark(#0b56b3,#8db8f5)}.not.ret .m{font-weight:800}
@@ -444,7 +449,7 @@ tr.sel td{background:var(--soft);font-weight:800}
 .subnav a{padding:10px 14px;text-decoration:none;color:var(--mute);font-weight:800;border-bottom:3px solid transparent;margin-bottom:-1px}
 .subnav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--blue2)}
 .subnav{overflow-x:auto;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}.subnav a{flex:none;white-space:nowrap}
-@media(max-width:430px){.subnav{gap:0}.subnav a{padding:10px 7px;font-size:15px}}
+@media(max-width:430px){.subnav{gap:0}.subnav a{padding:10px 7px;font-size:15px}}@media(max-width:375px){.subnav a{padding-inline:5px;font-size:14px;letter-spacing:-.02em}}
 #ro-now{border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 18px}
 #ro-now h3{margin:0 0 10px}#ro-now h3 small{font-size:13px;color:var(--mute);font-weight:600;margin-left:6px}
 .ro-grp{padding:5px 0;font-size:15px;line-height:1.7}.ro-grp b{display:inline-block;min-width:4.2em;color:var(--mute);font-size:13px}
