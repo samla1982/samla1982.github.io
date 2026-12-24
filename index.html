@@ -200,6 +200,7 @@ button.pc{font:inherit;color:inherit;background:var(--bg);text-align:left;width:
 .msx .who{font-weight:800}.msx .goal{font-weight:700}.msx .rem{color:var(--lose);font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.msx li small{grid-column:2/-1;color:var(--mute);font-size:12px;font-weight:600}
 .msx-more{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--blue2)}
 .day .nd{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--blue2)}
+
 @media(max-width:600px){.nrow{flex-wrap:wrap;gap:4px 8px}.nrow b{flex:1 1 100%;order:3}.nrow .src{margin-left:auto}}
 .empty.sm{padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:15px;border-radius:14px}.mini.sm b.vs{font-size:19px}
 .mini.sm{min-width:0;padding:10px 12px}.mini.sm b{font-size:21px}.mini.sm .o{font-weight:700;color:var(--mute)}.mini.sm .ln{white-space:nowrap}.mini.sm .lr{display:inline-grid;grid-template-columns:auto 3.4em 2.9em;align-items:center;column-gap:8px}.mini.sm .lr b{text-align:center}
@@ -662,11 +663,13 @@ function renderNewsCal(){
   $('nday-t').textContent=S.nd?md(S.nd)+(HOLI[S.nd]?' · '+HOLI[S.nd]:'')+' 소식':'소식';
   $('nday-list').innerHTML=!S.nd?`<div class="empty sm">달력에서 날짜를 골라 주세요.</div>`:l.length?l.map(n=>newsItem(n)).join(''):`<div class="empty sm">이날은 소식이 없어요.</div>`;
 }
+
 function renderNews(){
   renderNewsCal();
   $('n-title').textContent=`${S.season} 시즌 소식`;
   const sn=seasonNews(),tags=NTAGS.filter(t=>sn.some(n=>ntg(n)===t)||((t==='공지'||t==='인터뷰')&&S.season>=2027));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
   $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.filter(n=>!isIv(n)).length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>ntg(n)===t).length}</small></button>`).join('');
+  
   const q=(S.nq||'').trim(),qs=[q.toLowerCase(),...Object.keys(TEAM_KO).filter(k=>TEAM_KO[k].includes(q.toLowerCase())).map(k=>k.toLowerCase())],l=sn.filter(n=>(S.ntag?ntg(n)===S.ntag:q||!isIv(n))&&(!q||[n.title,n.summary,n.tag,ntg(n),...(n.sources||[]).map(x=>x&&x.name)].some(t=>{t=String(t||'').toLowerCase();return qs.some(k=>t.includes(k))})));
   const st=S.meta['news-state']||{};
   $('n-sum').textContent=q?`'${q}' 검색 결과 ${l.length}건`:'';
@@ -1070,9 +1073,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&S.noSel
 $('pt-sq').addEventListener('click',()=>{if(location.hash!=='#players')go('players')});
 $('pt-no').addEventListener('click',()=>{if(location.hash!=='#numbers')go('numbers')});
 function renderPlayers(){
-  const nt=location.hash==='#numbers';
+  const nt=location.hash==='#numbers';if(nt)S.pg='';const bk=S.plNt&&!nt;S.plNt=nt;
   $('pt-sq').setAttribute('aria-selected',String(!nt));$('pt-no').setAttribute('aria-selected',String(nt));
-  $('pl-sq').classList.toggle('hide',nt);$('pl-no').classList.toggle('hide',!nt);
+  $('pl-sq').classList.toggle('hide',nt);$('pl-no').classList.toggle('hide',!nt);if(bk)$('pl-tab').scrollLeft=0;
   if(nt){renderNumbers();return}
   const P=S.meta.players,Q=S.meta.squad;
   if(Q&&Q.players){renderSquad(Q,P);return}
@@ -1463,16 +1466,24 @@ function render(){
     if(v==='news'){S.nm=null;S.ntag='';S.nq='';$('nq').value=''}
     if(v==='games'&&!S.focusGame&&!(S.prevV==='game'&&S.from==='games'))S.gm=undefined;
     if(v==='milestones')S.msm=null;
+    if(v!=='game'){
+      if(v!=='players')S.pg='';
+      if(v!=='home'){$('q').value='';$('results').innerHTML=''}
+      if(v!=='games'){['f-opp','f-ha','f-res'].forEach(i=>{$(i).value=''});S.gmShown=null}
+      if(v!=='records'){S.tab='bat';S.sort={bat:'AVG',pit:'ERA'};S.scope=null;S.player=null;S.pv='log';$('qual').checked=false}
+      if(v!=='roster'){$('ro-m').value='';$('ro-q').value=''}
+    }
     S.carPop=null;
   }
   if(v!=='game'){if((v==='players'||v==='home')&&S.lgBack)S.carPopNext=S.carPopNext||S.lgBack;S.lgBack=null}
   if(S.carPopNext&&(v==='players'||v==='home')){S.carPop=S.carPopNext;S.carPopNext=null}
-  S.prevV=v;
+  if(v!=='game'&&location.hash!=='#numbers'){S.noQ='';$('no-q').value='';$('no-more').open=false}
+  const fresh=v!==S.prevV&&S.prevV!=='game';S.prevV=v;
   pickDefaults();if(ARCH.includes(S.season))loadArch(S.season);renderSeason();renderHero();
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',false));
   const na=document.querySelector(`nav a[data-v="${v==='game'?'games':v==='roster'||v==='records'?'players':v}"]`);if(na){na.setAttribute('aria-current','page');const nv=na.parentElement;if(nv&&nv.scrollWidth>nv.clientWidth){const l=na.offsetLeft-nv.offsetLeft,r=l+na.offsetWidth;if(r>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=r-nv.clientWidth;else if(l<nv.scrollLeft)nv.scrollLeft=l}}
   ['home','news','games','game','standings','players','records','roster','milestones'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
-  document.body.dataset.v=v;
+  document.body.dataset.v=v;if(fresh)$('v-'+v).querySelectorAll('.scroll').forEach(x=>{x.scrollLeft=x.scrollTop=0});
   if(v==='home'){renderNewsHome();renderCal();renderDay();renderUpcoming();renderRecent();doSearch($('q').value)}
   if(v==='news')renderNews();
   if(v==='games')renderGames();
@@ -1525,6 +1536,7 @@ $('n-search').addEventListener('submit',e=>{e.preventDefault();const q=$('nq').v
   S.nq=q;renderNews()});
 $('nq').addEventListener('input',e=>{if(!e.target.value.trim()){S.nq='';renderNews()}});
 $('n-tag').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;S.ntag=b.dataset.t;renderNews()});
+
 $('f-m').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const v=b.dataset.m;S.gm=v===''?'':v.startsWith('p:')?v:+v;renderGames()});
 document.addEventListener('click',e=>{if(e.target.closest('a.back[data-main]'))S.lgBack=null;const bk=e.target.closest('a.back[data-bd]');if(bk){const dt=bk.dataset.bd;if(bk.getAttribute('href')==='#games'){S.auto=false;S.season=+dt.slice(0,4);const bg=S.games.find(x=>x.id.toLowerCase()===bk.dataset.bid);S.gm=bg&&!isReg(bg)?'p:'+(bg.kind||'PS'):+dt.slice(5,7);S.focusGame=bk.dataset.bid||null}else if(bk.getAttribute('href')==='#home'&&dt)goDate(dt)}
   const r=e.target.closest('tr.go[data-g]');if(r){go('g-'+r.dataset.g);return}
