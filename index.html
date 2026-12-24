@@ -19,7 +19,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Pretendard Full","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.15;margin:0}h2{font-size:22px;font-weight:800}a{color:var(--blue2)}
+h1,h2,h3{line-height:1.15;margin:0}h2{font-size:22px;font-weight:800}.view>h2{margin-bottom:16px}a{color:var(--blue2)}
 .num{font-family:Pretendard,sans-serif;font-variant-numeric:tabular-nums}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 pre,.scroll{overflow-x:auto}.scroll{padding-bottom:12px}html{scroll-padding-top:72px}
@@ -115,7 +115,7 @@ nav a[aria-current=page]{color:var(--blue2)}nav a[aria-current=page]::after{cont
 dl.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;background:var(--soft);border-radius:14px;padding:14px;font-size:15px}
 dl.info dt{color:var(--mute);font-weight:700}dl.info dd{margin:0;font-weight:600}
 .empty{color:var(--mute);padding:26px;text-align:center;border:1px dashed var(--line);border-radius:18px}
-.recent{margin-top:30px}.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x mandatory}
+.recent{margin-top:30px}.recent>h2{margin-bottom:12px}.nhome>h2{margin-bottom:6px}.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x mandatory}
 .mini{flex:none;scroll-snap-align:start;min-width:150px;border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:inherit}
 .mini b{font-size:24px}.mini small{display:block;color:var(--mute);font-weight:600}
 .results{margin:-10px 0 22px}.results a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
@@ -126,7 +126,7 @@ body:not([data-v=home]) .hero{display:none}
 .ngrid{margin:4px 0 8px}.ncal .day{min-height:50px;justify-content:flex-start}.ncal .day .nd{position:static;display:block;margin:2px auto 0;width:6px;height:6px}
 .ncal .day.sat .d{color:var(--blue2)}.ncal .day.today{box-shadow:inset 0 0 0 1.5px var(--blue2)}.ncal .day[aria-pressed=true]{background:var(--blue);box-shadow:none}.ncal .day[aria-pressed=true] .d{color:#fff}.ncal .day[aria-pressed=true] .nd{background:#fff}
 .cal-h .today-b{width:auto;height:30px;padding:0 10px;font-size:13px;font-weight:800;border-radius:8px;margin-left:8px;vertical-align:middle;color:var(--blue2)}
-.plg{margin:18px 0 6px;font-size:18px;display:flex;align-items:baseline;gap:8px}.plg small{color:var(--mute);font-weight:700;font-size:14px}
+.plg{margin:20px 0 12px;font-size:18px;display:flex;align-items:baseline;gap:8px}.plg small{color:var(--mute);font-weight:700;font-size:14px}
 .plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
 .pc{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:52px}
 .pc .no{flex:none;min-width:1.7em;text-align:center;font-family:Pretendard,sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--blue2)}
@@ -155,7 +155,7 @@ body:not([data-v=home]) .hero{display:none}
 .msf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px;align-items:center}
 .msf select,.msf input{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;font-size:14px;font-weight:700}
 .msf input{flex:1 1 150px;min-width:0;font-weight:600}.msf .mtabs{margin:0;flex:1 1 100%}
-.msh{margin:20px 0 8px;font-size:17px;display:flex;align-items:baseline;gap:8px}.msh small{color:var(--mute);font-weight:700;font-size:13px}
+.msh{margin:22px 0 12px;font-size:17px;display:flex;align-items:baseline;gap:8px}.msh small{color:var(--mute);font-weight:700;font-size:13px}
 .msgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:1fr;gap:10px}
 .msc{border:1px solid var(--line);border-radius:14px;padding:12px 14px 13px;display:flex;flex-direction:column}
 .msc .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.msc .h b{font-size:16px}
@@ -171,7 +171,7 @@ body:not([data-v=home]) .hero{display:none}
 .mslog .yr{color:var(--mute);font-weight:800;font-variant-numeric:tabular-nums;min-width:2.6em}.mslog .warn{color:var(--lose);font-size:11px;font-weight:800}
 .msctl .msf{margin:0 0 10px}.msctl .msrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}.msctl .msrow .mtabs{margin:0;flex:none}.msctl .msrow .mtabs button{padding:0 16px;height:38px;display:inline-flex;align-items:center}#v-milestones h2{margin-bottom:14px}.msctl select{height:38px;border:1px solid var(--line);border-radius:10px;background-color:var(--bg);color:var(--ink);padding:0 30px 0 12px;font:inherit;font-size:14px;font-weight:700;min-width:0;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 16px) 16px,calc(100% - 11px) 16px;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}.mstt{margin-top:4px;font-size:12px;color:var(--mute);font-weight:700}.msd{margin-top:6px;font-size:12.5px;color:var(--mute);line-height:1.5}
 .msmore{display:block;margin:14px auto 0;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
-.plsub{margin:14px 0 6px;font-size:14px;font-weight:800;color:var(--mute)}.plsub small{font-weight:700;margin-left:4px}
+.patb{max-width:620px}.patb small{color:var(--mute);font-weight:700;font-size:13px}.plsub{margin:16px 0 9px;font-size:14px;font-weight:800;color:var(--mute)}.plsub small{font-weight:700;margin-left:4px}
 .plnote{margin:-2px 0 8px;color:var(--mute);font-size:13px}.moves .cd{color:var(--mute);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}.moves a.src{font-size:12px;color:var(--mute);margin-left:4px}.moves .tg{font-size:11px;font-weight:800;border-radius:5px;padding:0 5px;display:inline-block;margin:0 4px 0 0;vertical-align:1px}.pc.mil .no{display:none}.pc.mil{padding-left:14px}
 button.pc{font:inherit;color:inherit;background:var(--bg);text-align:left;width:100%;cursor:pointer}button.pc:hover,button.pc:focus-visible{border-color:var(--blue2)}
 .carpop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}.carpop.hide{display:none}
@@ -192,7 +192,8 @@ button.pc{font:inherit;color:inherit;background:var(--bg);text-align:left;width:
 .noff{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--blue);border-radius:6px;padding:1px 7px}
 .nitem{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px}.nitem h3{margin:6px 0 4px;font-size:17px;line-height:1.4}.nitem h3 a{color:inherit;text-decoration:none}.nitem h3 a:hover{text-decoration:underline}
 .nitem p{margin:0 0 6px;color:var(--ink);font-size:15px}.nmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:13px;font-weight:700}.nsrc{font-size:13px;color:var(--mute)}.nsrc a{color:var(--blue2)}
-.nmon{font-size:15px;color:var(--mute);margin:18px 0 8px}
+.nivt{display:block;padding:11px 2px;border-bottom:1px solid var(--line);font-weight:700;line-height:1.4;color:inherit;text-decoration:none;word-break:keep-all}.nivt:last-child{border-bottom:0}a.nivt:hover{text-decoration:underline}
+.nmon{font-size:15px;color:var(--mute);margin:20px 0 12px}
 .dnews{margin-top:16px}.dnews h3{font-size:16px;margin:0 0 6px}
 .msx{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.msx h4{margin:0 0 8px;font-size:15px}.msx h4 small{margin-left:6px;color:var(--mute);font-size:12px;font-weight:700}
 .msx-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.msx-h h4{margin:0}.msx-cp{flex:none;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--blue2);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.msx-cp:hover{border-color:var(--blue2)}.msx.ach .goal{color:var(--blue2)}
@@ -200,7 +201,6 @@ button.pc{font:inherit;color:inherit;background:var(--bg);text-align:left;width:
 .msx .who{font-weight:800}.msx .goal{font-weight:700}.msx .rem{color:var(--lose);font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.msx li small{grid-column:2/-1;color:var(--mute);font-size:12px;font-weight:600}
 .msx-more{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--blue2)}
 .day .nd{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--blue2)}
-
 @media(max-width:600px){.nrow{flex-wrap:wrap;gap:4px 8px}.nrow b{flex:1 1 100%;order:3}.nrow .src{margin-left:auto}}
 .empty.sm{padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:15px;border-radius:14px}.mini.sm b.vs{font-size:19px}
 .mini.sm{min-width:0;padding:10px 12px}.mini.sm b{font-size:21px}.mini.sm .o{font-weight:700;color:var(--mute)}.mini.sm .ln{white-space:nowrap}.mini.sm .lr{display:inline-grid;grid-template-columns:auto 3.4em 2.9em;align-items:center;column-gap:8px}.mini.sm .lr b{text-align:center}
@@ -272,7 +272,7 @@ tr.flash td{background:var(--soft)}
   <p id="n-foot" class="vfoot"></p>
 </section>
 <section class="view hide" id="v-games">
-  <h2>경기 목록</h2>
+  <h2>경기</h2>
   <div class="mtabs scroll" id="f-m" role="group" aria-label="월별 보기"></div>
   <div class="filters">
     <select id="f-opp" aria-label="상대"></select>
@@ -292,7 +292,7 @@ tr.flash td{background:var(--soft)}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 .sc-img{display:grid;gap:12px}.sc-img a{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .sc-img img{display:block;width:100%;height:auto}
-h3{font-size:18px;font-weight:800;margin:22px 0 10px}
+h3{font-size:18px;font-weight:800;margin:26px 0 14px}
 details{margin-top:18px}summary{cursor:pointer;font-weight:800;padding:8px 0}
 td.res{white-space:normal;text-align:left;color:var(--mute);font-size:13px;min-width:200px}
 .back{display:inline-block;margin-bottom:12px;font-weight:700;text-decoration:none}
@@ -333,7 +333,7 @@ td.res{white-space:normal;text-align:left;color:var(--mute);font-size:13px;min-w
 .pv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pv-top h3{margin:0}.tabs.pv{margin:0}
 .spl-sec h4{margin:20px 0 8px;font-size:15px}.spl-sec h4:first-child{margin-top:14px}table.spl tr.sum td{font-weight:800}table.spl tr:not(.sum)+tr.sum td{border-top:2px solid var(--line)}.spl-note{margin:12px 0 0;font-size:13px;color:var(--mute)}
 .spl .tm{color:var(--mute);font-size:12px;font-weight:600}
-.lg-sec{margin:14px 0 18px}.lg-sec h4{margin:0 0 8px;font-size:15px}.lg-list{display:grid;gap:8px}
+.lg-sec{margin:14px 0 18px}.lg-sec h4{margin:0 0 10px;font-size:15px}.lg-list{display:grid;gap:8px}
 .lg{display:block;padding:11px 13px;border:1px solid var(--line);border-left:4px solid var(--blue2);border-radius:12px;color:inherit;text-decoration:none;background:var(--soft)}.msmore.open{position:sticky;bottom:10px;z-index:2;box-shadow:0 2px 10px rgba(15,23,42,.18)}a.lg:hover{border-color:var(--blue2)}
 .ac-list{border:1px solid var(--line);border-radius:12px;overflow:hidden}.acr{display:flex;align-items:center;gap:10px;padding:8px 13px;font-size:14px;color:inherit;text-decoration:none}.acr+.acr{border-top:1px solid var(--line)}.acr small{flex:none;width:74px;color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}.acr b{flex:1;min-width:0;word-break:keep-all}.aws{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;min-width:0}.aw{font-size:13px;font-weight:700;line-height:1.35;padding:3px 9px;border-radius:9px;background:var(--soft);color:var(--ink)}.aw.k{background:var(--blue2);color:#fff}.aws i{margin-left:2px!important}.acr i{font-style:normal;font-weight:600;font-size:12px;color:var(--mute);margin-left:7px;white-space:nowrap}.acr.y{align-items:baseline}.acr.y span{word-break:keep-all;line-height:1.55;font-weight:700}a.acr:hover{background:var(--soft)}.lg-sec .msmore,.car-sec .msmore{margin-top:8px;font-size:13px;padding:7px 16px}
 .lg .lgt{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.lg .lgt b{font-size:15px;color:var(--blue2)}.lg .lgt small{color:var(--mute);font-size:12.5px}.lg p{margin:3px 0 0;font-size:13.5px}.lg p.x{color:var(--mute)}
@@ -595,7 +595,7 @@ function renderCal(){
 function infoRows(g){
   const dec=g.decisions||{},nm=x=>x&&x.name?`${esc(x.name)} (${esc(tn(x.team,yr(g)))})`:'–';
   const hr=(g.hr||[]).map(x=>`${esc(x.name)}(${esc(tn(x.team,yr(g)))}) ${x.inning}회${x.runs?` ${x.runs}점`:''}`).join(', ')||'없음';
-  if(g.lite===3)return `<dl class="info"><dt>구장</dt><dd>${esc(pn(g.park))} · ${g.home?'홈':'원정'}</dd>${(g.hr||[]).length?`<dt>홈런</dt><dd>${hr}</dd>`:''}${g.attendance?`<dt>관중</dt><dd>${Number(g.attendance).toLocaleString('ko-KR')}명</dd>`:''}</dl>`;
+  if(g.lite===3)return `<dl class="info"><dt>구장</dt><dd>${esc(pn(g.park))} · ${g.home?'홈':'원정'}</dd>${g.start?`<dt>시작</dt><dd>${esc(g.start)}</dd>`:''}${dec.W?`<dt>승리</dt><dd>${nm(dec.W)}</dd><dt>패전</dt><dd>${nm(dec.L)}</dd>`:''}${dec.S?`<dt>세이브</dt><dd>${nm(dec.S)}</dd>`:''}${(dec.H||[]).length?`<dt>홀드</dt><dd>${dec.H.map(nm).join(', ')}</dd>`:''}<dt>홈런</dt><dd>${hr}</dd>${g.attendance?`<dt>관중</dt><dd>${Number(g.attendance).toLocaleString('ko-KR')}명</dd>`:''}</dl>`;
   return `<dl class="info"><dt>구장</dt><dd>${esc(pn(g.park))} · ${g.home?'홈':'원정'}</dd>
   <dt>선발</dt><dd>삼성 ${esc(g.starters?.ss)} · ${esc(tn(g.opp,yr(g)))} ${esc(g.starters?.opp)}</dd>
   ${g.lite===1?'':`<dt>승리</dt><dd>${nm(dec.W)}</dd><dt>패전</dt><dd>${nm(dec.L)}</dd>`}
@@ -614,7 +614,7 @@ function card(g){
 const NTAGS=['공지','계약 현황','엔트리','구단','인터뷰','기타'];
 const NTG={공지:'공지',FA:'계약 현황',외국인:'계약 현황',계약:'계약 현황',코칭스태프:'계약 현황',트레이드:'엔트리',부상:'엔트리',엔트리:'엔트리',구단:'구단',인터뷰:'인터뷰',기타:'기타'};
 const ntg=n=>NTG[n&&n.tag]||(n&&n.tag?'기타':'소식');
-const isIv=n=>!!n&&n.tag==='인터뷰'; // 인터뷰는 소식 탭의 '인터뷰' 칸에서만 본다(홈·달력·전체 목록에는 섞지 않는다)
+const isIv=n=>!!n&&n.tag==='인터뷰'; // 인터뷰는 소식 탭의 '인터뷰' 칸과 달력 옆 '이날 인터뷰'에서만 본다(홈·전체 목록에는 섞지 않는다)
 const isNotice=n=>n&&(n.tag==='공지'||isIv(n));
 const okUrl=u=>typeof u==='string'&&/^https:\/\//.test(u);
 const sdate=ds=>`${+ds.slice(5,7)}/${+ds.slice(8,10)} (${wdOf(ds)})`;
@@ -650,26 +650,25 @@ function renderNewsHome(){const l=seasonNews().filter(n=>!isNotice(n)).slice(0,3
   $('n-home').innerHTML=l.length?l.map(n=>{const u=srcs(n)[0]?.url,h=u||n.href||'#news';return `<a class="nrow" href="${esc(h)}"${u?' rel="noopener"':''}><small>${esc(n.date?sdate(n.date):'')}</small><span class="ntag">${esc(ntg(n))}</span><b>${esc(n.title)}</b><span class="src">${esc(srcs(n)[0]?.name||(n.msa?'달성 기록':''))}</span></a>`}).join(''):`<div class="empty sm">${S.loaded?'새 소식이 들어오면 여기에 모여요.':'불러오는 중…'}</div>`}
 const nIdx=ds=>{const y=+ds.slice(0,4),m=+ds.slice(5,7);return y===S.season?m:y===S.season-1&&m>=11?m-12:null};
 function renderNewsCal(){
-  const sn=calNews().filter(n=>!isIv(n)),by={};sn.forEach(n=>(by[n.date]=by[n.date]||[]).push(n));const t=today();
+  const al=calNews(),sn=al.filter(n=>!isIv(n)),by={},iv={};sn.forEach(n=>(by[n.date]=by[n.date]||[]).push(n));al.filter(isIv).forEach(n=>(iv[n.date]=iv[n.date]||[]).push(n));const t=today();
   if(S.nm==null||S.nSeason!==S.season){S.nSeason=S.season;const ti=nIdx(t),last=sn.find(n=>!n.up);
     if(ti!=null){S.nm=ti;S.nd=t}else if(last&&nIdx(last.date)!=null){S.nm=nIdx(last.date);S.nd=last.date}else{S.nm=1;S.nd=''}}
   const y=S.nm<=0?S.season-1:S.season,m=S.nm<=0?S.nm+12:S.nm,first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
   $('ncal-t').textContent=`${y}년 ${m}월`;
   let h='';for(let i=0;i<first;i++)h+='<div class="day out" aria-hidden="true"></div>';
-  for(let d=1;d<=n;d++){const ds=ymd(y,m,d),w=(first+d-1)%7,c=(by[ds]||[]).length,hol=HOLI[ds];
-    h+=`<button class="day${w===0||hol?' sun':w===6?' sat':''}${ds===t?' today':''}" data-nd="${ds}" aria-pressed="${ds===S.nd}" aria-label="${m}월 ${d}일${hol?' '+hol:''}${c?' 소식 '+c+'건':''}"><span class="d">${d}</span>${c?'<i class="nd" aria-hidden="true"></i>':''}</button>`}
+  for(let d=1;d<=n;d++){const ds=ymd(y,m,d),w=(first+d-1)%7,c=(by[ds]||[]).length,ci=(iv[ds]||[]).length,hol=HOLI[ds];
+    h+=`<button class="day${w===0||hol?' sun':w===6?' sat':''}${ds===t?' today':''}" data-nd="${ds}" aria-pressed="${ds===S.nd}" aria-label="${m}월 ${d}일${hol?' '+hol:''}${c?' 소식 '+c+'건':''}${ci?' 인터뷰 '+ci+'건':''}"><span class="d">${d}</span>${c?'<i class="nd" aria-hidden="true"></i>':''}</button>`}
   $('ndays').innerHTML=h;
-  const l=S.nd?by[S.nd]||[]:[];
+  const l=S.nd?by[S.nd]||[]:[],li=S.nd?iv[S.nd]||[]:[];
   $('nday-t').textContent=S.nd?md(S.nd)+(HOLI[S.nd]?' · '+HOLI[S.nd]:'')+' 소식':'소식';
   $('nday-list').innerHTML=!S.nd?`<div class="empty sm">달력에서 날짜를 골라 주세요.</div>`:l.length?l.map(n=>newsItem(n)).join(''):`<div class="empty sm">이날은 소식이 없어요.</div>`;
+  if(li.length)$('nday-list').innerHTML+=`<h2 style="margin-top:24px">${md(S.nd)} 인터뷰</h2>${li.map(n=>{const u=srcs(n)[0]?.url;return u?`<a class="nivt" href="${esc(u)}" rel="noopener">${esc(n.title)}</a>`:`<div class="nivt">${esc(n.title)}</div>`}).join('')}`;
 }
-
 function renderNews(){
   renderNewsCal();
   $('n-title').textContent=`${S.season} 시즌 소식`;
   const sn=seasonNews(),tags=NTAGS.filter(t=>sn.some(n=>ntg(n)===t)||((t==='공지'||t==='인터뷰')&&S.season>=2027));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
   $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.filter(n=>!isIv(n)).length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>ntg(n)===t).length}</small></button>`).join('');
-  
   const q=(S.nq||'').trim(),qs=[q.toLowerCase(),...Object.keys(TEAM_KO).filter(k=>TEAM_KO[k].includes(q.toLowerCase())).map(k=>k.toLowerCase())],l=sn.filter(n=>(S.ntag?ntg(n)===S.ntag:q||!isIv(n))&&(!q||[n.title,n.summary,n.tag,ntg(n),...(n.sources||[]).map(x=>x&&x.name)].some(t=>{t=String(t||'').toLowerCase();return qs.some(k=>t.includes(k))})));
   const st=S.meta['news-state']||{};
   $('n-sum').textContent=q?`'${q}' 검색 결과 ${l.length}건`:'';
@@ -1157,11 +1156,11 @@ function gmDefault(all,months,post,pk){
   const m=+t.slice(5,7);if(t<=all[all.length-1].date&&months.includes(m))return m;
   return lg?pk(lg):+all[all.length-1].date.slice(5,7);
 }
+const psk=g=>g.kind==='KS'?'KS':'PS';
 function renderGames(){
-  const all=listRows(),opps=[...new Set(all.map(r=>r.opp))],post=r=>r.k==='G'&&!isReg(r.g),pk=r=>post(r)?'p:'+(r.g.kind||'PS'):+r.date.slice(5,7);
+  const all=listRows(),opps=[...new Set(all.map(r=>r.opp))],post=r=>r.k==='G'&&!isReg(r.g),pk=r=>post(r)?'p:'+psk(r.g):+r.date.slice(5,7);
   const months=[...new Set([3,4,5,6,7,8,9,10,...all.filter(r=>!post(r)).map(r=>+r.date.slice(5,7))])].sort((a,b)=>a-b);
-  const PK=['WC','준PO','PO','KS'],PN={WC:'와일드카드',준PO:'준플레이오프',PO:'플레이오프',KS:'한국시리즈'};
-  const kinds=[...new Set(all.filter(post).map(r=>r.g.kind||'PS'))].sort((a,b)=>(PK.indexOf(a)<0?9:PK.indexOf(a))-(PK.indexOf(b)<0?9:PK.indexOf(b)));
+  const PN={PS:'포스트시즌',KS:'한국시리즈'},kinds=['PS','KS'].filter(k=>all.some(r=>post(r)&&psk(r.g)===k));
   const keep=id=>$(id).value;const fo=keep('f-opp');
   const fm=S.gm!==undefined?S.gm:gmDefault(all,months,post,pk),cnt=m=>all.filter(r=>pk(r)===m).length;
   $('f-m').innerHTML=`<button type="button" data-m="" aria-pressed="${fm===''}">전체<small>${all.length}</small></button>`+months.map(m=>`<button type="button" data-m="${m}" aria-pressed="${fm===m}">${m}월<small>${cnt(m)}</small></button>`).join('')+kinds.map(k=>`<button type="button" data-m="p:${esc(k)}" aria-pressed="${fm==='p:'+k}">${esc(PN[k]||k)}<small>${cnt('p:'+k)}</small></button>`).join('');
@@ -1179,6 +1178,8 @@ function renderGames(){
 }
 
 function pName(n,t,ss,sc){return ss?`<a href="#records" data-pl="${esc(n)}" data-pt="${t}" data-ps="${ss}" data-sc="${sc||'reg'}">${esc(n)}</a>`:esc(n)}
+function paTable(g){const L=g.pa||[];if(!L.length)return '';
+  return `<h3>주요 타석</h3><div class="scroll"><table class="patb"><thead><tr><th class="l">회</th><th class="l">타자</th><th class="l">결과</th><th class="l">투수</th></tr></thead><tbody>${L.map(x=>`<tr><td class="l">${x.i}회${esc(x.b)}</td><td class="l"><b>${esc(x.n)}</b> <small>${esc(tn(x.t,yr(g)))}</small></td><td class="l">${esc(x.r)}${x.k?` (${x.k}점)`:''}</td><td class="l">${esc(x.p||'–')}</td></tr>`).join('')}</tbody></table></div>`}
 function batTable(rows,title,ss,sc){
   const on=new Set(),od=b=>{if(!b.order||on.has(b.order))return '';on.add(b.order);return b.order}; // 타순은 그 자리의 첫 선수에게만 적는다
   return `<h3>${esc(title)} 타자</h3><div class="scroll"><table class="fix1"><thead><tr><th class="l">타순 · 선수</th><th>위치</th><th>타수</th><th>안타</th><th>타점</th><th>득점</th><th>홈런</th><th>볼넷</th><th>삼진</th><th>도루</th><th class="l">타석 결과</th></tr></thead><tbody>${rows.map(b=>`<tr><td class="l"><span class="ord">${od(b)}</span>${pName(b.name,'bat',ss,sc)}</td><td>${esc(b.pos)}</td><td>${b.AB}</td><td>${b.H}</td><td>${b.RBI}</td><td>${b.R??'–'}</td><td>${b.HR}</td><td>${b.BB+b.IBB}</td><td>${b.SO}</td><td>${b.SB??'–'}</td><td class="res">${esc((b.res||[]).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`;
@@ -1188,7 +1189,7 @@ function pitTable(rows,title,ss,sc){
 }
 function findSched(id){for(const [k,v] of Object.entries(S.meta)){if(!k.startsWith('schedule-'))continue;const x=(v.games||[]).find(x=>String(x.id||'').toLowerCase()===id);if(x)return x}return null}
 function gLink(x){return x.id?'#g-'+String(x.id).toLowerCase():'#home'}
-const BACK={home:'← 달력으로',games:'← 경기 목록',records:'← 선수 기록',standings:'← 순위·상대전적',roster:'← 등말소 현황',players:'← 선수단 현황'};
+const BACK={home:'← 달력으로',games:'← 경기',records:'← 선수 기록',standings:'← 순위·상대전적',roster:'← 등말소 현황',players:'← 선수단 현황'};
 function backLink(date,id,def){if(S.lgBack&&S.from==='home')return '<a class="back" href="#home" data-main="1">← 메인으로</a>';const to=BACK[S.from]?S.from:def;return `<a class="back" href="#${to}" data-bd="${esc(date)}" data-bid="${esc(String(id||'').toLowerCase())}">${BACK[to]}</a>`}
 function emptyGame(x){
   const away=x.home?tn(x.opp,yr(x)):'삼성',home=x.home?'삼성':tn(x.opp,yr(x)),d='–';
@@ -1215,7 +1216,7 @@ function renderGame(id){
   <tr><td class="t">${esc(tn(a.team,yr(g)))}</td>${cells(a)}<td class="R num">${a.R}</td><td class="num">${a.H??'–'}</td><td class="num">${a.E??'–'}</td><td class="num">${a.B??'–'}</td></tr>
   <tr><td class="t">${esc(tn(h.team,yr(g)))}</td>${cells(h)}<td class="R num">${h.R}</td><td class="num">${h.H??'–'}</td><td class="num">${h.E??'–'}</td><td class="num">${h.B??'–'}</td></tr></tbody></table></div>
   <div class="two"><div>${infoRows(g)}</div><div>${dl?`<dl class="info">${dl}</dl>`:''}${(g.notes||[]).length?`<p style="color:var(--mute);font-size:14px">${g.notes.map(esc).join('<br>')}</p>`:''}${msAchHtml(g)}</div></div>
-  ${g.lite===3?'':`${batTable(g.bat.ss,'삼성',g.season,isReg(g)?'reg':'post')}${pitTable(g.pit.ss,'삼성',g.season,isReg(g)?'reg':'post')}
+  ${g.lite===3?paTable(g):`${batTable(g.bat.ss,'삼성',g.season,isReg(g)?'reg':'post')}${pitTable(g.pit.ss,'삼성',g.season,isReg(g)?'reg':'post')}
   <details><summary>${esc(tn(g.opp,yr(g)))} 기록 보기</summary>${batTable(g.bat.opp,tn(g.opp,yr(g)))}${pitTable(g.pit.opp,tn(g.opp,yr(g)))}</details>`}
   <p style="color:var(--mute);font-size:13px;margin-top:20px">출처: ${esc(g.source||'KBO')}${(g.umpires||[]).length?' · 심판 '+esc(g.umpires.join(' ')):''}${g.lite===1?'<br>'+LITE_NOTE:''}</p>`;
 }
@@ -1536,9 +1537,8 @@ $('n-search').addEventListener('submit',e=>{e.preventDefault();const q=$('nq').v
   S.nq=q;renderNews()});
 $('nq').addEventListener('input',e=>{if(!e.target.value.trim()){S.nq='';renderNews()}});
 $('n-tag').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;S.ntag=b.dataset.t;renderNews()});
-
 $('f-m').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const v=b.dataset.m;S.gm=v===''?'':v.startsWith('p:')?v:+v;renderGames()});
-document.addEventListener('click',e=>{if(e.target.closest('a.back[data-main]'))S.lgBack=null;const bk=e.target.closest('a.back[data-bd]');if(bk){const dt=bk.dataset.bd;if(bk.getAttribute('href')==='#games'){S.auto=false;S.season=+dt.slice(0,4);const bg=S.games.find(x=>x.id.toLowerCase()===bk.dataset.bid);S.gm=bg&&!isReg(bg)?'p:'+(bg.kind||'PS'):+dt.slice(5,7);S.focusGame=bk.dataset.bid||null}else if(bk.getAttribute('href')==='#home'&&dt)goDate(dt)}
+document.addEventListener('click',e=>{if(e.target.closest('a.back[data-main]'))S.lgBack=null;const bk=e.target.closest('a.back[data-bd]');if(bk){const dt=bk.dataset.bd;if(bk.getAttribute('href')==='#games'){S.auto=false;S.season=+dt.slice(0,4);const bg=S.games.find(x=>x.id.toLowerCase()===bk.dataset.bid);S.gm=bg&&!isReg(bg)?'p:'+psk(bg):+dt.slice(5,7);S.focusGame=bk.dataset.bid||null}else if(bk.getAttribute('href')==='#home'&&dt)goDate(dt)}
   const r=e.target.closest('tr.go[data-g]');if(r){go('g-'+r.dataset.g);return}
   if(e.target.closest('#to-sample')){S.auto=false;S.season=2026;S.month=null;S.date=null;render();return}
   const pl=e.target.closest('a[data-pl]');if(pl){e.preventDefault();S.auto=false;if(pl.dataset.ps)S.season=+pl.dataset.ps;S.scope=pl.dataset.sc||'reg';S.tab=pl.dataset.pt;S.player=pl.dataset.pl;S.scrollPlayer=true;$('qual').checked=false;if(view()==='records'){render();$('player').scrollIntoView({block:'start'});S.scrollPlayer=false}else go('records');return}
