@@ -657,7 +657,7 @@ function milNews(){/* 선수단 현황의 군입대 명단(지난 전역 dischar
   });
   S.mnk=k;S.mn=out;return out;
 }
-const vidNews=y=>((S.meta.videos||{}).items||[]).filter(v=>v&&/^[\w-]{11}$/.test(v.v)&&v.t&&!/#\s*(shorts?|쇼츠)|winkly|윈클리|\bH\/L\b/i.test(v.t)&&/^\d{4}-\d\d-\d\d/.test(v.at)).map(v=>({id:'yt-'+v.v,vid:1,tag:'삼튜브',date:v.at.slice(0,10),at:v.at,season:y,title:v.t,sources:[{name:'라이온즈TV',url:'https://www.youtube.com/watch?v='+v.v}]})).filter(n=>n.date>=`${y-1}-11-01`&&n.date<=`${y}-12-31`); // 11~12월은 앞뒤 두 시즌에 다 보인다
+const vidNews=y=>[...((S.meta['videos-more']||{}).items||[]),...((S.meta.videos||{}).items||[])].filter((v,i,a)=>v&&a.findIndex(x=>x&&x.v===v.v)===i&&/^[\w-]{11}$/.test(v.v)&&v.t&&(v.ch||!/#\s*(shorts?|쇼츠)|winkly|윈클리|\bH\/L\b/i.test(v.t))&&/^\d{4}-\d\d-\d\d/.test(v.at)).map(v=>({id:'yt-'+v.v,vid:1,tag:'삼튜브',date:v.at.slice(0,10),at:v.at,season:y,title:v.t,sources:[{name:v.ch||'라이온즈TV',url:'https://www.youtube.com/watch?v='+v.v}]})).filter(n=>n.date>=`${y-1}-11-01`&&n.date<=`${y}-12-31`).sort((a,b)=>String(b.at).localeCompare(a.at)); // 11~12월은 앞뒤 두 시즌에 다 보인다
 const seasonNews=()=>{
   return [...S.news.filter(n=>nSeason(n)===S.season||(Array.isArray(n.alsoSeasons)&&n.alsoSeasons.includes(S.season))),...milNews().filter(n=>!n.up&&n.season===S.season),...(S.season>=2027?msNews().filter(n=>n.season===S.season):[])]
     .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.mil||0)-(b.mil||0))};
@@ -692,9 +692,9 @@ function renderNewsCal(){
 function renderNews(){
   renderNewsCal();
   $('n-title').textContent=`${S.season} 시즌 소식`;
-  const aside=n=>isIv(n)||n.vid,sn=[...seasonNews(),...vidNews(S.season)].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.vid&&b.vid?String(b.at).localeCompare(a.at):0),tags=NTAGS.filter(t=>sn.some(n=>ntg(n)===t)||((t==='공지'||t==='인터뷰'||t==='삼튜브')&&S.season>=2027));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
-  $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.filter(n=>!aside(n)).length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>ntg(n)===t).length}</small></button>`).join('');
-  const q=(S.nq||'').trim(),qs=[q.toLowerCase(),...Object.keys(TEAM_KO).filter(k=>TEAM_KO[k].includes(q.toLowerCase())).map(k=>k.toLowerCase())],l=sn.filter(n=>(S.ntag?ntg(n)===S.ntag:q||!aside(n))&&(!q||[n.title,n.summary,n.tag,ntg(n),...(n.sources||[]).map(x=>x&&x.name)].some(t=>{t=String(t||'').toLowerCase();return qs.some(k=>t.includes(k))})));
+  const sn=[...seasonNews(),...vidNews(S.season)].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.vid&&b.vid?String(b.at).localeCompare(a.at):0),tags=NTAGS.filter(t=>sn.some(n=>ntg(n)===t)||((t==='공지'||t==='인터뷰'||t==='삼튜브')&&S.season>=2027));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
+  $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.filter(n=>!isIv(n)).length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>ntg(n)===t).length}</small></button>`).join('');
+  const q=(S.nq||'').trim(),qs=[q.toLowerCase(),...Object.keys(TEAM_KO).filter(k=>TEAM_KO[k].includes(q.toLowerCase())).map(k=>k.toLowerCase())],l=sn.filter(n=>(S.ntag?ntg(n)===S.ntag:q||!isIv(n))&&(!q||[n.title,n.summary,n.tag,ntg(n),...(n.sources||[]).map(x=>x&&x.name)].some(t=>{t=String(t||'').toLowerCase();return qs.some(k=>t.includes(k))})));
   const st=S.meta['news-state']||{};
   $('n-sum').textContent=q?`'${q}' 검색 결과 ${l.length}건`:'';
   $('n-foot').textContent=st.lastRun?`매시간 확인 · 마지막 확인 ${String(st.lastRun).slice(5,16).replace('T',' ')}`:'매시간 새 소식을 확인해요.';
