@@ -272,8 +272,7 @@ tr.flash td{background:var(--soft)}
     </div>
     <div class="panel"><h2 id="nday-t">소식</h2><div id="nday-list"></div></div>
   </div>
-  <h3 class="nmon" style="margin-top:26px">전체 소식</h3>
-  <div class="mtabs scroll" id="n-tag" role="group" aria-label="소식 분류"></div>
+  <div class="mtabs scroll" id="n-tag" style="margin-top:28px" role="group" aria-label="소식 분류"></div>
   <p id="n-sum" style="color:var(--mute);font-size:14px;margin:8px 0 12px"></p>
   <div id="n-list"></div>
   <p id="n-foot" class="vfoot"></p>
@@ -637,7 +636,7 @@ function card(g){const na=msAch(g).length;
 const NTAGS=['공지','계약 현황','엔트리','구단','인터뷰','삼튜브','기타'];
 const NTG={공지:'공지',FA:'계약 현황',외국인:'계약 현황',계약:'계약 현황',코칭스태프:'구단',트레이드:'엔트리',부상:'엔트리',엔트리:'엔트리',구단:'구단',인터뷰:'인터뷰',삼튜브:'삼튜브',기타:'기타'};
 const ntg=n=>NTG[n&&n.tag]||(n&&n.tag?'기타':'소식');
-const isIv=n=>!!n&&n.tag==='인터뷰'; // 인터뷰는 소식 탭의 '인터뷰' 칸과 달력 옆 '이날 인터뷰'에서만 본다(홈·전체 목록에는 섞지 않는다)
+const isIv=n=>!!n&&n.tag==='인터뷰'; // 인터뷰는 소식 탭의 전체·'인터뷰' 칸과 달력 옆 '이날 인터뷰'에서 본다(홈 최근 소식에는 섞지 않는다)
 const isNotice=n=>n&&(n.tag==='공지'||isIv(n));
 const okUrl=u=>typeof u==='string'&&/^https:\/\//.test(u);
 const sdate=ds=>`${+ds.slice(5,7)}/${+ds.slice(8,10)} (${wdOf(ds)})`;
@@ -694,8 +693,8 @@ function renderNews(){
   renderNewsCal();
   $('n-title').textContent=`${S.season} 시즌 소식`;
   const sn=[...seasonNews(),...vidNews(S.season)].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.vid&&b.vid?String(b.at).localeCompare(a.at):0),tags=NTAGS.filter(t=>sn.some(n=>ntg(n)===t)||((t==='공지'||t==='인터뷰'||t==='삼튜브')&&S.season>=2027));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
-  $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.filter(n=>!isIv(n)).length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>ntg(n)===t).length}</small></button>`).join('');
-  const q=(S.nq||'').trim(),qs=[q.toLowerCase(),...Object.keys(TEAM_KO).filter(k=>TEAM_KO[k].includes(q.toLowerCase())).map(k=>k.toLowerCase())],l=sn.filter(n=>(S.ntag?ntg(n)===S.ntag:q||!isIv(n))&&(!q||[n.title,n.summary,n.tag,ntg(n),...(n.sources||[]).map(x=>x&&x.name)].some(t=>{t=String(t||'').toLowerCase();return qs.some(k=>t.includes(k))})));
+  $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>ntg(n)===t).length}</small></button>`).join('');
+  const q=(S.nq||'').trim(),qs=[q.toLowerCase(),...Object.keys(TEAM_KO).filter(k=>TEAM_KO[k].includes(q.toLowerCase())).map(k=>k.toLowerCase())],l=sn.filter(n=>(!S.ntag||ntg(n)===S.ntag)&&(!q||[n.title,n.summary,n.tag,ntg(n),...(n.sources||[]).map(x=>x&&x.name)].some(t=>{t=String(t||'').toLowerCase();return qs.some(k=>t.includes(k))})));
   const st=S.meta['news-state']||{};
   $('n-sum').textContent=q?`'${q}' 검색 결과 ${l.length}건`:'';
   $('n-foot').textContent=st.lastRun?`매시간 확인 · 마지막 확인 ${String(st.lastRun).slice(5,16).replace('T',' ')}`:'매시간 새 소식을 확인해요.';
