@@ -633,8 +633,8 @@ function card(g){const na=msAch(g).length;
   return `<article class="card"><div class="meta">${esc(md(g.date))}${g.label?' · '+esc(g.label):''} <span class="badge ${g.result}">${resK[g.result]}</span></div>${scoreRow(g)}${miniRows(g)}
   <p class="cbtn"><a class="btn ghost" href="#g-${esc(g.id.toLowerCase())}">경기 상세 →</a>${na?`<button type="button" class="btn ghost" data-ac="${esc(g.id)}">달성 기록 ${na}개</button>`:''}</p></article>`;
 }
-const NTAGS=['공지','계약 현황','엔트리','구단','인터뷰','기타'];
-const NTG={공지:'공지',FA:'계약 현황',외국인:'계약 현황',계약:'계약 현황',코칭스태프:'계약 현황',트레이드:'엔트리',부상:'엔트리',엔트리:'엔트리',구단:'구단',인터뷰:'인터뷰',기타:'기타'};
+const NTAGS=['공지','계약 현황','엔트리','구단','인터뷰','삼튜브','기타'];
+const NTG={공지:'공지',FA:'계약 현황',외국인:'계약 현황',계약:'계약 현황',코칭스태프:'계약 현황',트레이드:'엔트리',부상:'엔트리',엔트리:'엔트리',구단:'구단',인터뷰:'인터뷰',삼튜브:'삼튜브',기타:'기타'};
 const ntg=n=>NTG[n&&n.tag]||(n&&n.tag?'기타':'소식');
 const isIv=n=>!!n&&n.tag==='인터뷰'; // 인터뷰는 소식 탭의 '인터뷰' 칸과 달력 옆 '이날 인터뷰'에서만 본다(홈·전체 목록에는 섞지 않는다)
 const isNotice=n=>n&&(n.tag==='공지'||isIv(n));
@@ -657,6 +657,7 @@ function milNews(){/* 선수단 현황의 군입대 명단(지난 전역 dischar
   });
   S.mnk=k;S.mn=out;return out;
 }
+const vidNews=y=>((S.meta.videos||{}).items||[]).filter(v=>v&&/^[\w-]{11}$/.test(v.v)&&v.t&&!/#\s*(shorts?|쇼츠)|winkly|윈클리|\bH\/L\b/i.test(v.t)&&/^\d{4}-\d\d-\d\d/.test(v.at)).map(v=>({id:'yt-'+v.v,vid:1,tag:'삼튜브',date:v.at.slice(0,10),at:v.at,season:y,title:v.t,sources:[{name:'라이온즈TV',url:'https://www.youtube.com/watch?v='+v.v}]})).filter(n=>n.date>=`${y-1}-11-01`&&n.date<=`${y}-12-31`); // 11~12월은 앞뒤 두 시즌에 다 보인다
 const seasonNews=()=>{
   return [...S.news.filter(n=>nSeason(n)===S.season||(Array.isArray(n.alsoSeasons)&&n.alsoSeasons.includes(S.season))),...milNews().filter(n=>!n.up&&n.season===S.season),...(S.season>=2027?msNews().filter(n=>n.season===S.season):[])]
     .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.mil||0)-(b.mil||0))};
@@ -668,13 +669,13 @@ function newsItem(n){const sr=srcs(n),u=sr[0]?.url||n.href||'';
   return `<article class="nitem"><div class="nmeta"><span class="ntag">${esc(ntg(n))}</span>${n.official?'<span class="noff">구단 발표</span>':''}<span>${esc(n.date?sdate(n.date):'')}</span></div>
   <h3>${u?`<a href="${esc(u)}"${NW}>${esc(n.title)}</a>`:esc(n.title)}</h3>${n.summary?`<p>${esc(n.summary)}</p>`:''}
   ${sr.length?`<div class="nsrc">출처 ${sr.map(x=>`<a href="${esc(x.url)}"${NW}>${esc(x.name||'기사')}</a>`).join(' · ')}</div>`:n.msa?'<div class="nsrc">경기 기록으로 계산한 달성 기록 · <a href="#milestones">달성 기록 보기</a></div>':''}</article>`}
-function dayNews(ds){const t0=today(),op=schedOf(+ds.slice(0,4)).map(x=>x.date).sort()[0];if(ds>t0&&op&&t0<op)ds=t0;const al=dateNews();if(!al.length||ds<al[al.length-1].date)return '';const l=newsOn(ds).filter(n=>!isIv(n)),li=al.filter(n=>n.date===ds&&isIv(n)),late=a=>a.sort((x,y)=>String(y.addedAt||'').localeCompare(String(x.addedAt||''))),box=(t,a,no,tag)=>`<div class="dnews"><h3>${t}<a class="more" href="#news" data-mo="${ds}|${tag}|${a[0]?nSeason(a[0])||a[0].season||'':''}">더보기</a></h3>${a.length?nTitle(late(a)[0]):`<div class="nno">${no}</div>`}</div>`;return box('소식',l,'소식이 없어요.','')+box('인터뷰',li,'인터뷰가 없어요.','인터뷰')}
+function dayNews(ds){const t0=today(),op=schedOf(+ds.slice(0,4)).map(x=>x.date).sort()[0];if(ds>t0&&op&&t0<op)ds=t0;const al=dateNews();if(!al.length||ds<al[al.length-1].date)return '';let l=newsOn(ds).filter(n=>!isIv(n));if(!l.length)l=vidNews(+ds.slice(0,4)+(+ds.slice(5,7)>=11?1:0)).filter(n=>n.date===ds).slice(0,1);const li=al.filter(n=>n.date===ds&&isIv(n)),late=a=>a.sort((x,y)=>String(y.addedAt||'').localeCompare(String(x.addedAt||''))),box=(t,a,no,tag)=>`<div class="dnews"><h3>${t}<a class="more" href="#news" data-mo="${ds}|${tag}|${a[0]?nSeason(a[0])||a[0].season||'':''}">더보기</a></h3>${a.length?nTitle(late(a)[0]):`<div class="nno">${no}</div>`}</div>`;return box('소식',l,'소식이 없어요.','')+box('인터뷰',li,'인터뷰가 없어요.','인터뷰')}
 function renderNewsHome(){const l=seasonNews().filter(n=>!isNotice(n)).slice(0,3);
   $('n-home').innerHTML=l.length?l.map(n=>{const u=srcs(n)[0]?.url,h=u||n.href||'#news';return `<a class="nrow" href="${esc(h)}"${u?NW:''}><small>${esc(n.date?sdate(n.date):'')}</small><span class="ntag">${esc(ntg(n))}</span><b>${esc(n.title)}</b><span class="src">${esc(srcs(n)[0]?.name||(n.msa?'달성 기록':''))}</span></a>`}).join(''):`<div class="empty sm">${S.loaded?'새 소식이 들어오면 여기에 모여요.':'불러오는 중…'}</div>`}
 const nIdx=ds=>{const y=+ds.slice(0,4),m=+ds.slice(5,7);return y===S.season?m:y===S.season-1&&m>=11?m-12:null};
 function nTitle(n){const u=srcs(n)[0]?.url||n.href||'';return u?`<a class="nivt" href="${esc(u)}"${/^https?:/.test(u)?NW:''}>${esc(n.title)}</a>`:`<div class="nivt">${esc(n.title)}</div>`}
 function renderNewsCal(){
-  const al=dateNews(),sn=calNews().filter(n=>!isIv(n)),by={},iv={};al.filter(n=>!isIv(n)).forEach(n=>(by[n.date]=by[n.date]||[]).push(n));al.filter(isIv).forEach(n=>(iv[n.date]=iv[n.date]||[]).push(n));const t=today();
+  const al=dateNews(),sn=calNews().filter(n=>!isIv(n)),by={},iv={};al.filter(n=>!isIv(n)).forEach(n=>(by[n.date]=by[n.date]||[]).push(n));/* 삼튜브는 그날 소식 뒤에 */[S.season-1,S.season].flatMap(vidNews).filter((n,i,a)=>a.findIndex(x=>x.id===n.id)===i).forEach(n=>(by[n.date]=by[n.date]||[]).push(n));al.filter(isIv).forEach(n=>(iv[n.date]=iv[n.date]||[]).push(n));const t=today();
   if(S.nm==null||S.nSeason!==S.season){S.nSeason=S.season;const ti=nIdx(t),last=sn.find(n=>!n.up);
     if(ti!=null){S.nm=ti;S.nd=t}else if(last&&nIdx(last.date)!=null){S.nm=nIdx(last.date);S.nd=last.date}else{S.nm=1;S.nd=''}}
   const y=S.nm<=0?S.season-1:S.season,m=S.nm<=0?S.nm+12:S.nm,first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
@@ -691,14 +692,14 @@ function renderNewsCal(){
 function renderNews(){
   renderNewsCal();
   $('n-title').textContent=`${S.season} 시즌 소식`;
-  const sn=seasonNews(),tags=NTAGS.filter(t=>sn.some(n=>ntg(n)===t)||((t==='공지'||t==='인터뷰')&&S.season>=2027));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
-  $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.filter(n=>!isIv(n)).length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>ntg(n)===t).length}</small></button>`).join('');
-  const q=(S.nq||'').trim(),qs=[q.toLowerCase(),...Object.keys(TEAM_KO).filter(k=>TEAM_KO[k].includes(q.toLowerCase())).map(k=>k.toLowerCase())],l=sn.filter(n=>(S.ntag?ntg(n)===S.ntag:q||!isIv(n))&&(!q||[n.title,n.summary,n.tag,ntg(n),...(n.sources||[]).map(x=>x&&x.name)].some(t=>{t=String(t||'').toLowerCase();return qs.some(k=>t.includes(k))})));
+  const aside=n=>isIv(n)||n.vid,sn=[...seasonNews(),...vidNews(S.season)].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.vid&&b.vid?String(b.at).localeCompare(a.at):0),tags=NTAGS.filter(t=>sn.some(n=>ntg(n)===t)||((t==='공지'||t==='인터뷰'||t==='삼튜브')&&S.season>=2027));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
+  $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.filter(n=>!aside(n)).length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>ntg(n)===t).length}</small></button>`).join('');
+  const q=(S.nq||'').trim(),qs=[q.toLowerCase(),...Object.keys(TEAM_KO).filter(k=>TEAM_KO[k].includes(q.toLowerCase())).map(k=>k.toLowerCase())],l=sn.filter(n=>(S.ntag?ntg(n)===S.ntag:q||!aside(n))&&(!q||[n.title,n.summary,n.tag,ntg(n),...(n.sources||[]).map(x=>x&&x.name)].some(t=>{t=String(t||'').toLowerCase();return qs.some(k=>t.includes(k))})));
   const st=S.meta['news-state']||{};
   $('n-sum').textContent=q?`'${q}' 검색 결과 ${l.length}건`:'';
   $('n-foot').textContent=st.lastRun?`매시간 확인 · 마지막 확인 ${String(st.lastRun).slice(5,16).replace('T',' ')}`:'매시간 새 소식을 확인해요.';
   let h='',cur='';l.forEach(n=>{const mo=(n.date||'').slice(0,7);if(mo!==cur){cur=mo;h+=`<h3 class="nmon">${+mo.slice(0,4)}년 ${+mo.slice(5,7)}월</h3>`}h+=newsItem(n)});
-  $('n-list').innerHTML=h||`<div class="empty">${!S.loaded?'불러오는 중…':S.ntag==='공지'?'아직 공지가 없어요. 구단 홈페이지의 입찰·시설 공사 같은 공지가 여기에 모여요.':S.ntag==='인터뷰'?'아직 인터뷰가 없어요.':`${S.season} 시즌 소식이 아직 없어요.`}</div>`}
+  $('n-list').innerHTML=h||`<div class="empty">${!S.loaded?'불러오는 중…':S.ntag==='공지'?'아직 공지가 없어요. 구단 홈페이지의 입찰·시설 공사 같은 공지가 여기에 모여요.':S.ntag==='인터뷰'?'아직 인터뷰가 없어요.':S.ntag==='삼튜브'?'아직 영상이 없어요.':`${S.season} 시즌 소식이 아직 없어요.`}</div>`}
 const PGROUPS=[['감독·코치',['감독','코치']],['투수',['투수']],['포수',['포수']],['내야수',['내야수']],['외야수',['외야수']]];
 const SQ_POS=['투수','포수','내야수','외야수'],SQ_STAFF=['1군','1군 트레이닝','퓨처스','육성군','퓨처스 트레이닝'];
 const MV_LBL={in:'합류',back:'복귀',out:'이탈',mil:'입대',role:'보직'},MV_CLS={in:'in',back:'in',out:'out',mil:'out'};
