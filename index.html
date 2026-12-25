@@ -1218,6 +1218,7 @@ function pitTable(rows,title,ss,sc){
 }
 function findSched(id){for(const [k,v] of Object.entries(S.meta)){if(!k.startsWith('schedule-'))continue;const x=(v.games||[]).find(x=>String(x.id||'').toLowerCase()===id);if(x)return x}return null}
 function spText(x){const s=x.status!=='취소'&&x.sp;return s&&(s.ss||s.opp)?`삼성 ${esc(s.ss||'미정')} · ${esc(tn(x.opp,yr(x)))} ${esc(s.opp||'미정')}`:''}
+const DBP=(async()=>{try{return await window.claude?.use?.('db')||null}catch(e){return null}})();
 function gLink(x){return x.id?'#g-'+String(x.id).toLowerCase():'#home'}
 const BACK={home:'← 달력으로',games:'← 경기',records:'← 선수 기록',standings:'← 순위·상대전적',roster:'← 등말소 현황',players:'← 선수단 현황'};
 function backLink(date,id,def){if(S.lgBack&&S.from==='home')return '<a class="back" href="#home" data-main="1">← 메인으로</a>';const to=BACK[S.from]?S.from:def;return `<a class="back" href="#${to}" data-bd="${esc(date)}" data-bid="${esc(String(id||'').toLowerCase())}">${BACK[to]}</a>`}
@@ -1613,7 +1614,7 @@ async function loadFiles(){
 }
 (async()=>{
   const timer=setTimeout(()=>note('기록 저장소에 아직 연결하지 못했어요. 잠시 뒤 다시 확인해 주세요.'),10000);
-  let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
+  const db=await DBP;
   if(!db){clearTimeout(timer);if(!(await loadFiles())){S.loaded=true;S.nodb=true;render()}return}
   db.collection('games').onSnapshot(snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)note('');setGames(snap.docs.map(d=>d.data()).filter(g=>g&&g.id&&g.line));S.loaded=true;render()},err=>{clearTimeout(timer);S.loaded=true;note('경기 기록을 불러오지 못했어요 ('+err.code+').');render()});
   db.collection('roster').onSnapshot(snap=>{S.roster=snap.docs.map(d=>d.data()).filter(r=>r&&r.date).map(lshRoster);render()},()=>{});
