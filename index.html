@@ -1484,7 +1484,7 @@ function renderCarPop(){const c=S.carPop,box=$('car-pop');if(!box)return;if(!c){
   const h=careerHtml(p,bat,true);
   $('car-pop-t').innerHTML=`${esc(c.name)}<small>${esc(c.pos)}${c.no?' '+esc(c.no)+'번':''}${rt?rt.rn?' · 영구결번':' · 은퇴':''}</small>`;
   const rl=bat?'타자':'투수',kn=p.key||(((S.ms||{}).alias||{})[rl+'|'+c.name])||c.name;
-  $('car-pop-b').innerHTML=(h||`<div class="empty">통산 성적 자료에 없는 선수예요.${c.mil?'':' 2027 정규시즌 1군 경기에 나오면 그 기록부터 보여요.'}</div>`)+awardHtml(rl,kn,c.awAll,rt)+(c.mil?'':legendHtml(c.name,bat))+firstHtml(rl,kn,rt)+achHtml(rl,kn,c.all,rt)+(c.rec?`<p class="pop-rec"><button type="button" class="btn ghost" id="car-pop-rec">${c.rec.y} 시즌 경기별 기록 →</button></p>`:'');
+  $('car-pop-b').innerHTML=''+(h||`<div class="empty">통산 성적 자료에 없는 선수예요.${c.mil?'':' 2027 정규시즌 1군 경기에 나오면 그 기록부터 보여요.'}</div>`)+awardHtml(rl,kn,c.awAll,rt)+(c.mil?'':legendHtml(c.name,bat))+firstHtml(rl,kn,rt)+achHtml(rl,kn,c.all,rt)+(c.rec?`<p class="pop-rec"><button type="button" class="btn ghost" id="car-pop-rec">${c.rec.y} 시즌 경기별 기록 →</button></p>`:'');
   const op=box.classList.contains('hide');box.classList.remove('hide');if(op){$('car-pop-b').scrollTop=0;phOpen('car')}}
 function rosterDocs(){return S.roster.filter(r=>+String(r.date).slice(0,4)===S.season&&((r.in||[]).length||(r.out||[]).length)).sort((a,b)=>a.date<b.date?1:-1)}
 function renderRoster(){
