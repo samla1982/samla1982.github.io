@@ -496,7 +496,7 @@ tr.sel td{background:var(--soft);font-weight:800}
 {
 const TEAMS={SS:'삼성',KT:'KT',LG:'LG',OB:'두산',SK:'SSG',HT:'KIA',LT:'롯데',NC:'NC',HH:'한화',WO:'키움'};
 const NW=(self===top?' target="_blank"':'')+' rel="noopener"';
-const S={games:[],roster:[],news:[],newsBy:{},ntag:'',meta:{},season:null,month:null,date:null,loaded:false,auto:true,tab:'bat',sort:{bat:'AVG',pit:'ERA'},player:null,arch:{},archSt:{},live:[],muK:'bat',muY:'all',muP:null,muT:'',muQ:'',muSort:'AVG'};
+const S={games:[],roster:[],news:[],newsBy:{},ntag:'',meta:{},season:null,month:null,date:null,loaded:false,auto:true,tab:'bat',sort:{bat:'AVG',pit:'ERA'},player:null,arch:{},archSt:{},live:[],muK:'bat',muY:'all',muP:null,muT:'',muQ:'',muSort:'op'};
 const $=i=>document.getElementById(i);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yr=o=>o&&(+o.yk||+o.season||+String(o.date||'').slice(0,4))||S.season;
