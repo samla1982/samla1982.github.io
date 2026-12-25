@@ -625,7 +625,7 @@ const BDAY={'투수|이호성':'2004-08-14','투수|육선엽':'2005-07-13','투
 function bdMap(){const Q=S.meta.squad,M={};if(!Q||!Q.players)return M;const {staff,mil,PL}=squadNow(Q),seen=new Set(),add=(pos,name)=>{const k=pos+'|'+name,b=BDAY[k];if(!b||seen.has(k))return;seen.add(k);const d=b.slice(5);(M[d]=M[d]||[]).push({n:name,p:pos})};
   SQ_POS.forEach(k=>(PL[k]||[]).forEach(x=>add(k,x.name)));(mil||[]).forEach(x=>add(x.pos,x.name));((Q.rookies&&Q.rookies.list)||[]).forEach(x=>add(x.pos,x.name));(staff||[]).forEach(x=>{if(x.role==='감독'&&x.team==='1군')add('감독',x.name)});return M}
 const bdOn=(ds,M)=>ds>='2026-11-01'?(M||bdMap())[ds.slice(5)]||[]:[];
-const bdNm=l=>l.map(x=>`<b>${esc(x.n.replace(/\(.*\)$/,''))}</b> ${x.p==='감독'?'감독':'선수'}`).join(', ');
+const bdNm=l=>l.map(x=>`${Object.keys(BDAY).filter(k=>k.split('|')[1]===x.n).length>1?esc(x.p)+' ':''}<b>${esc(x.n)}</b> ${x.p==='감독'?'감독':'선수'}`).join(', ');
 function bdHtml(ds){const l=bdOn(ds);return l.length?`<div class="dnews"><h3>생일</h3><div class="nivt">🎂 ${bdNm(l)}</div></div>`:''}
 function renderCal(){
   const y=S.month<=0?S.season-1:S.season,m=S.month<=0?S.month+12:S.month,first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
