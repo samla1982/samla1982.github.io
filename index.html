@@ -693,17 +693,20 @@ const seasonNews=()=>{
     .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.mil||0)-(b.mil||0))};
 /* 달력에는 아직 오지 않은 전역일도 표시한다(소식 목록·홈 최근 소식에는 전역일 당일부터) */
 const calNews=()=>[...seasonNews(),...milNews().filter(n=>n.up&&n.season===S.season)];
+const nAt=n=>{if(n.vid)return String(n.at).replace(' ','T').slice(0,16);if(n.msa)return n.date+'T22:00';const a=String(n.addedAt||'').slice(0,16),[y,m,d]=n.date.split('-').map(Number),x=new Date(y,m-1,d+1);
+  return !a?n.date+'T00:00':a<=ymd(x.getFullYear(),x.getMonth()+1,x.getDate())+'T10:00'?a:n.date+'T12:00'};
+const nLate=(a,b)=>a.date<b.date?1:a.date>b.date?-1:nAt(b).localeCompare(nAt(a))||String(b.addedAt||'').localeCompare(String(a.addedAt||''));
 const dateNews=()=>[...S.news,...milNews(),...msNews().filter(n=>n.season>=2027)].filter(n=>n&&n.date).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.mil||0)-(b.mil||0));
 const newsOn=ds=>dateNews().filter(n=>n.date===ds&&!isNotice(n)); // 홈 달력·'이날 소식'용(공지 빼고)
 function newsItem(n){const sr=srcs(n),u=sr[0]?.url||n.href||'';
   return `<article class="nitem"><div class="nmeta"><span class="ntag">${esc(ntg(n))}</span>${n.official?'<span class="noff">구단 발표</span>':''}<span>${esc(n.date?sdate(n.date):'')}</span></div>
   <h3>${u?`<a href="${esc(u)}"${NW}>${esc(n.title)}</a>`:esc(n.title)}</h3>${n.summary?`<p>${esc(n.summary)}</p>`:''}
   ${sr.length?`<div class="nsrc">출처 ${sr.map(x=>`<a href="${esc(x.url)}"${NW}>${esc(x.name||'기사')}</a>`).join(' · ')}</div>`:n.msa?'<div class="nsrc">경기 기록으로 계산한 달성 기록 · <a href="#milestones">달성 기록 보기</a></div>':''}</article>`}
-function dayNews(ds){const al=dateNews();if(!al.length||ds<al[al.length-1].date)return '';let l=newsOn(ds).filter(n=>!isIv(n));if(!l.length)l=vidNews(+ds.slice(0,4)+(+ds.slice(5,7)>=11?1:0)).filter(n=>n.date===ds).slice(0,1);const li=al.filter(n=>n.date===ds&&isIv(n)),late=a=>a.sort((x,y)=>String(y.addedAt||'').localeCompare(String(x.addedAt||''))),box=(t,a,no,tag)=>`<div class="dnews"><h3>${t}<a class="more" href="#news" data-mo="${ds}|${tag}|${a[0]?nSeason(a[0])||a[0].season||'':''}">더보기</a></h3>${a.length?nTitle(late(a)[0]):`<div class="nno">${no}</div>`}</div>`;return box('소식',l,'소식이 없어요.','')+box('인터뷰',li,'인터뷰가 없어요.','인터뷰')}
+function dayNews(ds){const al=dateNews();if(!al.length||ds<al[al.length-1].date)return '';const l=[...newsOn(ds).filter(n=>!isIv(n)),...vidNews(+ds.slice(0,4)+(+ds.slice(5,7)>=11?1:0)).filter(n=>n.date===ds)].sort(nLate),li=al.filter(n=>n.date===ds&&isIv(n)).sort(nLate),box=(t,a,no,tag)=>`<div class="dnews"><h3>${t}<a class="more" href="#news" data-mo="${ds}|${tag}|${a[0]?nSeason(a[0])||a[0].season||'':''}">더보기</a></h3>${a.length?nTitle(a[0]):`<div class="nno">${no}</div>`}</div>`;return box('소식',l,'소식이 없어요.','')+box('인터뷰',li,'인터뷰가 없어요.','인터뷰')}
 const nIdx=ds=>{const y=+ds.slice(0,4),m=+ds.slice(5,7);return y===S.season?m:y===S.season-1&&m>=11?m-12:null};
 function nTitle(n){const u=srcs(n)[0]?.url||n.href||'';return u?`<a class="nivt" href="${esc(u)}"${/^https?:/.test(u)?NW:''}>${esc(n.title)}</a>`:`<div class="nivt">${esc(n.title)}</div>`}
 function renderNewsCal(){
-  const al=dateNews(),sn=calNews().filter(n=>!isIv(n)),by={},iv={};al.filter(n=>!isIv(n)).forEach(n=>(by[n.date]=by[n.date]||[]).push(n));/* 삼튜브는 그날 소식 뒤에 */[S.season-1,S.season].flatMap(vidNews).filter((n,i,a)=>a.findIndex(x=>x.id===n.id)===i).forEach(n=>(by[n.date]=by[n.date]||[]).push(n));al.filter(isIv).forEach(n=>(iv[n.date]=iv[n.date]||[]).push(n));const t=today();
+  const al=dateNews(),sn=calNews().filter(n=>!isIv(n)),by={},iv={};al.filter(n=>!isIv(n)).forEach(n=>(by[n.date]=by[n.date]||[]).push(n));[S.season-1,S.season].flatMap(vidNews).filter((n,i,a)=>a.findIndex(x=>x.id===n.id)===i).forEach(n=>(by[n.date]=by[n.date]||[]).push(n));al.filter(isIv).forEach(n=>(iv[n.date]=iv[n.date]||[]).push(n));const t=today();
   if(S.nm==null||S.nSeason!==S.season){S.nSeason=S.season;const ti=nIdx(t),last=sn.find(n=>!n.up);
     if(ti!=null){S.nm=ti;S.nd=t}else if(last&&nIdx(last.date)!=null){S.nm=nIdx(last.date);S.nd=last.date}else{S.nm=1;S.nd=''}}
   const y=S.nm<=0?S.season-1:S.season,m=S.nm<=0?S.nm+12:S.nm,first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
@@ -712,7 +715,7 @@ function renderNewsCal(){
   for(let d=1;d<=n;d++){const ds=ymd(y,m,d),w=(first+d-1)%7,c=(by[ds]||[]).length,ci=(iv[ds]||[]).length,hol=HOLI[ds];
     h+=`<button class="day${w===0||hol?' sun':w===6?' sat':''}${ds===t?' today':''}" data-nd="${ds}" aria-pressed="${ds===S.nd}" aria-label="${m}월 ${d}일${hol?' '+hol:''}${c?' 소식 '+c+'건':''}${ci?' 인터뷰 '+ci+'건':''}"><span class="d">${d}</span>${c?'<i class="nd" aria-hidden="true"></i>':''}</button>`}
   $('ndays').innerHTML=h;
-  const l=S.nd?by[S.nd]||[]:[],li=S.nd?iv[S.nd]||[]:[];
+  const l=S.nd?(by[S.nd]||[]).sort(nLate):[],li=S.nd?(iv[S.nd]||[]).sort(nLate):[];
   $('nday-t').textContent=S.nd?md(S.nd)+(HOLI[S.nd]?' · '+HOLI[S.nd]:'')+' 소식':'소식';
   $('nday-list').innerHTML=!S.nd?`<div class="empty sm">달력에서 날짜를 골라 주세요.</div>`:l.length?l.map(nTitle).join(''):`<div class="empty sm">이날은 소식이 없어요.</div>`;
   if(li.length)$('nday-list').innerHTML+=`<h2 style="margin-top:24px">${md(S.nd)} 인터뷰</h2>${li.map(nTitle).join('')}`;
@@ -720,7 +723,7 @@ function renderNewsCal(){
 function renderNews(){
   renderNewsCal();
   $('n-title').textContent=`${S.season} 시즌 소식`;
-  const sn=[...seasonNews(),...vidNews(S.season)].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.vid&&b.vid?String(b.at).localeCompare(a.at):0),tags=NTAGS.filter(t=>sn.some(n=>ntg(n)===t)||((t==='공지'||t==='인터뷰'||t==='삼튜브')&&S.season>=2027));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
+  const sn=[...seasonNews(),...vidNews(S.season)].sort(nLate),tags=NTAGS.filter(t=>sn.some(n=>ntg(n)===t)||((t==='공지'||t==='인터뷰'||t==='삼튜브')&&S.season>=2027));if(S.ntag&&!tags.includes(S.ntag))S.ntag='';
   $('n-tag').innerHTML=`<button type="button" data-t="" aria-pressed="${S.ntag===''}">전체<small>${sn.length}</small></button>`+tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${S.ntag===t}">${esc(t)}<small>${sn.filter(n=>ntg(n)===t).length}</small></button>`).join('');
   const q=(S.nq||'').trim(),qs=[q.toLowerCase(),...Object.keys(TEAM_KO).filter(k=>TEAM_KO[k].includes(q.toLowerCase())).map(k=>k.toLowerCase())],l=sn.filter(n=>(!S.ntag||ntg(n)===S.ntag)&&(!q||[n.title,n.summary,n.tag,ntg(n),...(n.sources||[]).map(x=>x&&x.name)].some(t=>{t=String(t||'').toLowerCase();return qs.some(k=>t.includes(k))})));
   const st=S.meta['news-state']||{};
