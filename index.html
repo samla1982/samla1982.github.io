@@ -1766,10 +1766,19 @@ async function loadFiles(){
     S.snapAt=String((m._snapshot||{}).at||'');S.loaded=true;S.nodb=false;render();return true;
   }catch(e){return false}
 }
+function watchFiles(){
+  let ver='',busy=false,left=0;
+  const chk=async away=>{if(document.hidden||busy)return;busy=true;
+    try{const r=await fetch('sync.json?'+Date.now(),{cache:'no-store'});if(r.ok){const n=await r.json();ver=ver||n.version;
+      if(n.version!==ver&&away>6e4){location.reload();return}
+      if(n.at&&n.at!==S.snapAt)await loadFiles()}}catch(e){}
+    busy=false};
+  setInterval(chk,6e4,0);document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else chk(left?Date.now()-left:0)});chk(0);
+}
 (async()=>{
   const timer=setTimeout(()=>note('기록 저장소에 아직 연결하지 못했어요. 잠시 뒤 다시 확인해 주세요.'),10000);
   const db=await DBP;
-  if(!db){clearTimeout(timer);if(!(await loadFiles())){S.loaded=true;S.nodb=true;render()}return}
+  if(!db){clearTimeout(timer);if(!(await loadFiles())){S.loaded=true;S.nodb=true;render()}else watchFiles();return}
   db.collection('games').onSnapshot(snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)note('');setGames(snap.docs.map(d=>d.data()).filter(g=>g&&g.id&&g.line));S.loaded=true;render()},err=>{clearTimeout(timer);S.loaded=true;note('경기 기록을 불러오지 못했어요 ('+err.code+').');render()});
   db.collection('roster').onSnapshot(snap=>{S.roster=snap.docs.map(d=>d.data()).filter(r=>r&&r.date).map(lshRoster);render()},()=>{});
   db.collection('news').onSnapshot(snap=>{setNews(snap.docs.map(d=>d.data()));render()},()=>{});
