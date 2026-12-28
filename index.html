@@ -667,7 +667,7 @@ const NTAGS=['공지','계약 현황','엔트리','구단','인터뷰','삼튜�
 const NTG={공지:'공지',FA:'계약 현황',외국인:'계약 현황',계약:'계약 현황',코칭스태프:'구단',트레이드:'엔트리',부상:'엔트리',엔트리:'엔트리',구단:'구단',인터뷰:'인터뷰',삼튜브:'삼튜브',기타:'기타'};
 const ntg=n=>NTG[n&&n.tag]||(n&&n.tag?'기타':'소식');
 const isIv=n=>!!n&&n.tag==='인터뷰'; // 인터뷰는 소식 탭의 전체·'인터뷰' 칸과 달력 옆 '이날 인터뷰'에서 본다(홈 최근 소식에는 섞지 않는다)
-const isNotice=n=>n&&(n.tag==='공지'||isIv(n));
+const isNotice=n=>n&&(n.tag==='공지'&&!n.show||isIv(n)); // show: 공지여도 메인·달력에 보이는 것(판매 안내 같은 것, 사용자 2026-12-28)
 const okUrl=u=>typeof u==='string'&&/^https:\/\//.test(u);
 const sdate=ds=>`${+ds.slice(5,7)}/${+ds.slice(8,10)} (${wdOf(ds)})`;
 function srcs(n){return (n.sources||[]).filter(x=>x&&okUrl(x.url))}
